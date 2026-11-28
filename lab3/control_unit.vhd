@@ -56,8 +56,8 @@ begin
                     --* s_pipelineFill --------------------------------------------------
                     when s_pipelineFill =>
                         -- Defining addresses
-                        IM_address <= std_logic_vector(8 * img + row); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
-                        WM0_address <= std_logic_vector(7 * hAddress + row);
+                        IM_address <= std_logic_vector(resize(8 * img + row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
+                        WM0_address <= std_logic_vector(resize(7 * hAddress + row, 10));
                         WM1_address <= std_logic_vector(hAddress);
                         
                         -- Defaults
@@ -86,8 +86,8 @@ begin
                     --* s_pipelineRun ---------------------------------------------------
                     when s_pipelineRun =>
                         -- Defining addresses
-                        IM_address <= std_logic_vector(8 * img + row); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
-                        WM0_address <= std_logic_vector(7 * hAddress + row);
+                        IM_address <= std_logic_vector(resize(8 * img + row,7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
+                        WM0_address <= std_logic_vector(resize(7 * hAddress + row, 10));
                         WM1_address <= std_logic_vector(hAddress);
                         
                         -- Defaults
@@ -108,7 +108,7 @@ begin
                             hAddress_old <= hAddress;
                             hAddress <= hAddress+1;
                             reset_accum <= '1';
-                            row <= "0";
+                            row <= "000";
                         end if;
 
 
@@ -136,8 +136,8 @@ begin
                     --* s_pipelineFlush -------------------------------------------------
                     when s_pipelineFlush =>
                         -- Defining addresses
-                        IM_address <= std_logic_vector(8 * img + row); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
-                        WM0_address <= std_logic_vector(7 * hAddress + row);
+                        IM_address <= std_logic_vector(resize(8 * img + row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
+                        WM0_address <= std_logic_vector(resize(7 * hAddress + row, 10));
                         WM1_address <= std_logic_vector(hAddress);
 
                         --* Layer 0
