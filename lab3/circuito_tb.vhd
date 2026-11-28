@@ -1,5 +1,6 @@
 library ieee;
 use ieee.std_logic_1164.all;
+use IEEE.NUMERIC_STD.all;
 use ieee.numeric_std.all;
 
 entity circuito_tb is
@@ -12,11 +13,11 @@ architecture behavior of circuito_tb is
     clk        : in  std_logic;
     rst        : in  std_logic;
     done       : out std_logic;
-    img        : in  std_logic_vector(3 downto 0);
+    img        : in  unsigned(3 downto 0);
     start      : in  std_logic;
     hOut       : out std_logic_vector(22-1 downto 0);
     hValid     : out std_logic;
-    hAddr      : out std_logic_vector(6 downto 0);
+    hAddr      : out unsigned(6 downto 0);
     result     : out std_logic_vector(3 downto 0)
   );
   end component;
@@ -26,14 +27,14 @@ architecture behavior of circuito_tb is
   -- Inputs
   signal clk   : std_logic := '0';
   signal rst   : std_logic := '0';
-  signal img   : std_logic_vector(3 downto 0) := "0000";
+  signal img   : unsigned(3 downto 0) := "0000";
   signal start : std_logic := '0';
 
   -- Outputs
   signal done   : std_logic;
   signal hOut   : std_logic_vector(22-1 downto 0);
   signal hValid : std_logic;
-  signal hAddr  : std_logic_vector(6 downto 0);
+  signal hAddr  : unsigned(6 downto 0);
   signal result : std_logic_vector(3 downto 0);
 
   -- Layer 0 (h[0..127]) expected outputs for each MNIST input (0..15)

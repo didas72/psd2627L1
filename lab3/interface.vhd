@@ -20,21 +20,11 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.all;
-use IEEE.STD_LOGIC_ARITH.all;
-use IEEE.STD_LOGIC_UNSIGNED.all;
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
+use IEEE.NUMERIC_STD.all;
 
 entity interface is
   port (
-    clk : in  std_logic;  -- 100MHz clock
+    clk : in  std_logic;  
     btnC, btnU, btnL, btnR, btnD : in  std_logic;  -- buttons
     sw  : in  std_logic_vector(15 downto 0);  -- switches
     led : out std_logic_vector(15 downto 0);  -- leds
@@ -47,19 +37,16 @@ end interface;
 architecture Behavioral of interface is
   
   signal result     : std_logic_vector(3 downto 0);
-  signal dact          : std_logic_vector(3 downto 0);
-  -- signal btnRinstr : std_logic_vector(3 downto 0);
-  -- signal clk10hz, clk_disp : std_logic;
+  signal dact       : std_logic_vector(3 downto 0);
   signal btn, btnDeBnc : std_logic_vector(4 downto 0);
   -- registered input buttons
   signal btnCreg, btnUreg, btnLreg, btnRreg, btnDreg : std_logic;
   -- registered input switches
   signal sw_reg : std_logic_vector(15 downto 0);
 
-
-  signal done, hValid :std_logic;
-  signal hAddr        :std_logic_vector(6 downto 0);
-  signal hOut         :std_logic_vector(22-1 downto 0);
+  signal done, hValid : std_logic;
+  signal hAddr        : unsigned(6 downto 0);
+  signal hOut         : std_logic_vector(22-1 downto 0);
 
   component disp7
     port (
@@ -83,19 +70,18 @@ architecture Behavioral of interface is
   end component;
 
   component circuito
-  port (
-    clk        : in  std_logic;
-    rst        : in  std_logic;
-    done       : in  std_logic;
-    img        : in  std_logic_vector(3 downto 0);
-    start      : in  std_logic;
-    hOut       : out std_logic_vector(22-1 downto 0);
-    hValid     : out std_logic;
-    hAddr      : out std_logic_vector(6 downto 0);
-    result     : out std_logic_vector(3 downto 0)
-  );
+    port (
+      clk        : in  std_logic;
+      rst        : in  std_logic;
+      done       : out std_logic;
+      img        : in  unsigned(3 downto 0);
+      start      : in  std_logic;
+      hOut       : out std_logic_vector(22-1 downto 0);
+      hValid     : out std_logic;
+      hAddr      : out unsigned(6 downto 0);
+      result     : out std_logic_vector(3 downto 0)
+    );
   end component;
-
 
 begin
   led <= sw_reg;
@@ -123,8 +109,8 @@ begin
     rst     => btnUreg,
     done    => done,
     start   => btnCreg,
-    img     => sw_reg(3 downto 0),
-    result   => result,
+    img     => unsigned(sw_reg(3 downto 0)),
+    result  => result,
     hValid  => hValid,
     hAddr   => hAddr,
     hOut    => hOut

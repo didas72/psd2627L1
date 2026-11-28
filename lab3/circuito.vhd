@@ -1,5 +1,6 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.all;
+use IEEE.NUMERIC_STD.all;
 use work.multi_number.all;
 
 entity circuito is
@@ -7,11 +8,11 @@ entity circuito is
     clk        : in  std_logic;
     rst        : in  std_logic;
     done       : out std_logic; 
-    img        : in  std_logic_vector(3 downto 0);
+    img        : in  unsigned(3 downto 0);
     start      : in  std_logic;
     hOut       : out std_logic_vector(22-1 downto 0);
     hValid     : out std_logic;
-    hAddr      : out std_logic_vector(6 downto 0);
+    hAddr      : out unsigned(6 downto 0);
     result     : out std_logic_vector(3 downto 0)
   );
 end circuito;
@@ -43,8 +44,8 @@ architecture Behavioral of circuito is
       IM_address_out  : out std_logic_vector(6 downto 0);
       WM0_address_out : out std_logic_vector(9 downto 0);
       WM1_address_out : out std_logic_vector(6 downto 0);
-      img             : in  std_logic_vector(3 downto 0);
-      hAddress_out    : out std_logic_vector(6 downto 0);
+      img             : in  unsigned(3 downto 0);
+      hAddress_out    : out unsigned(6 downto 0);
       hValid_out      : out std_logic;
       done            : out std_logic;
       reset           : in  std_logic;
