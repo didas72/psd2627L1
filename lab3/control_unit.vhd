@@ -19,7 +19,7 @@ end control_unit;
 
 architecture behavioral of control_unit is
 
-    type fsm_state is (s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_getResult);
+    type fsm_state is (s_pipelineFill, s_pipelineRun, s_pipelineFlush); --! Voltar a colocar o s_getResult
 
     signal current_state, next_state : fsm_state;
     signal layer0_counter : unsigned(3 downto 0) := "1111"; -- 7 layers of adders + 1 multiplier
@@ -48,7 +48,7 @@ begin
     begin
         if rising_edge(clk) then
 
-            if reset then
+            if reset = '1' then
                 next_state <= s_pipelineFill;
             else
                 case current_state is
@@ -151,21 +151,21 @@ begin
 
                         --* Layer 1
                         if hValid = '1' then
-                            en_reg_la1_st1 <= '1';
+                            en_reg_la1_stN(0) <= '1';
                         else
-                            en_reg_la1_st1 <= '0';
+                            en_reg_la1_stN(0) <= '0';
                         end if;
 
-                        if en_reg_la1_st1 = '1' then
-                            en_reg_la1_st2 <= '1';
+                        if en_reg_la1_stN(0) = '1' then
+                            en_reg_la1_stN(1) <= '1';
                         else
-                            en_reg_la1_st2 <= '0';
+                            en_reg_la1_stN(1) <= '0';
                         end if;
 
-                        if en_reg_la1_st2 <= '1' then
+                        if en_reg_la1_stN(1) <= '1' then
                             en_reg_o <= '1';
                             
-                            next_state <= s_getResult;  --* Change state
+                            --next_state <= s_getResult;  --* Change state
                         else
                             en_reg_o <= '0';
                         end if;
