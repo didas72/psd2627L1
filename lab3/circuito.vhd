@@ -50,7 +50,13 @@ architecture Behavioral of circuito is
       done            : out std_logic;
       reset           : in  std_logic;
       start           : in  std_logic;
-      clk             : in  std_logic
+      clk             : in  std_logic;
+      en_reg_la0_stN  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
+      en_reg_la0_acc  : out std_logic; 
+      en_reg_h        : out std_logic;
+      en_reg_la1_stN  : out std_logic_vector(1 downto 0);
+      en_reg_o        : out std_logic
+
     );
   end component;
 
@@ -123,7 +129,12 @@ begin
       done            => done,
       reset           => rst,
       start           => start,
-      clk             => clk
+      clk             => clk,
+      en_reg_la0_stN  => en_reg_la0_stN,
+      en_reg_la0_acc  => en_reg_la0_acc,
+      en_reg_h        => en_reg_h,
+      en_reg_la1_stN   => en_reg_la1_stN,
+      en_reg_o        => en_reg_o
     );
 
   inst_imem : IMem

@@ -7,13 +7,18 @@ entity control_unit is
         IM_address_out  : out std_logic_vector(6 downto 0);
         WM0_address_out : out std_logic_vector(9 downto 0);
         WM1_address_out : out std_logic_vector(6 downto 0);
-        img         : in unsigned(3 downto 0); -- there are 16 images which can be selected through the switches
+        img             : in unsigned(3 downto 0); -- there are 16 images which can be selected through the switches
         hAddress_out    : out unsigned(6 downto 0) := (others => '0'); -- each m value indexes a hidden neuron
         hValid_out      : out std_logic;
-        done        : out std_logic;
-        reset       : in std_logic;
-        start       : in std_logic;
-        clk         : in std_logic 
+        done            : out std_logic;
+        reset           : in std_logic;
+        start           : in std_logic;
+        clk             : in std_logic; 
+        en_reg_la0_stN  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
+        en_reg_la0_acc  : out std_logic; 
+        en_reg_h        : out std_logic;
+        en_reg_la1_stN  : out std_logic_vector(1 downto 0);
+        en_reg_o        : out std_logic
     );
 end control_unit;
 
@@ -25,10 +30,6 @@ architecture behavioral of control_unit is
     signal layer0_counter : unsigned(3 downto 0) := "1111"; -- 7 layers of adders + 1 multiplier
     signal read_done : std_logic;
     signal row : unsigned(2 downto 0) := (others => '0'); -- each image has 7 rows (784 pixels / 112) + 1 empty
-    signal en_reg_la0_stN : std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
-    signal en_reg_la0_acc, en_reg_h : std_logic;
-    signal en_reg_la1_stN : std_logic_vector(1 downto 0);
-    signal en_reg_o : std_logic;
     signal IM_address : std_logic_vector(6 downto 0);
     signal WM0_address : std_logic_vector(9 downto 0);
     signal WM1_address : std_logic_vector(6 downto 0);
