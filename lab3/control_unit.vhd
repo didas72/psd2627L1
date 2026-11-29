@@ -4,21 +4,21 @@ use IEEE.NUMERIC_STD.all;
 
 entity control_unit is
     port (
-        IM_address_out  : out std_logic_vector(6 downto 0);
-        WM0_address_out : out std_logic_vector(9 downto 0);
-        WM1_address_out : out std_logic_vector(6 downto 0);
-        img             : in unsigned(3 downto 0); -- there are 16 images which can be selected through the switches
-        hAddress_out    : out unsigned(6 downto 0) := (others => '0'); -- each m value indexes a hidden neuron
-        hValid_out      : out std_logic;
-        done            : out std_logic;
-        reset           : in std_logic;
-        start           : in std_logic;
-        clk             : in std_logic; 
-        en_reg_la0_stN  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
-        en_reg_la0_acc  : out std_logic; 
-        en_reg_h        : out std_logic;
-        en_reg_la1_stN  : out std_logic_vector(1 downto 0);
-        en_reg_o        : out std_logic
+        IM_address_out      : out std_logic_vector(6 downto 0);
+        WM0_address_out     : out std_logic_vector(9 downto 0);
+        WM1_address_out     : out std_logic_vector(6 downto 0);
+        img                 : in unsigned(3 downto 0); -- there are 16 images which can be selected through the switches
+        hAddress_out        : out unsigned(6 downto 0) := (others => '0'); -- each m value indexes a hidden neuron
+        hValid_out          : out std_logic;
+        done                : out std_logic;
+        reset               : in std_logic;
+        start               : in std_logic;
+        clk                 : in std_logic; 
+        en_reg_la0_stN_out  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
+        en_reg_la0_acc      : out std_logic; 
+        en_reg_h            : out std_logic;
+        en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
+        en_reg_o            : out std_logic
     );
 end control_unit;
 
@@ -36,6 +36,8 @@ architecture behavioral of control_unit is
     signal hValid : std_logic;
     signal hAddress, hAddress_old : unsigned(6 downto 0);
     signal reset_accum : std_logic;
+    signal en_reg_la0_stN_out  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
+    signal en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
 
 begin
 
@@ -188,5 +190,7 @@ begin
     WM1_address_out <= WM1_address;
     hAddress_out <= hAddress; 
     hValid_out <= hValid;
+    en_reg_la0_stN_out <= en_reg_la0_stN;
+    en_reg_la1_stN_out <= en_reg_la1_stN;
 
 end behavioral;
