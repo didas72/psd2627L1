@@ -36,8 +36,8 @@ architecture behavioral of control_unit is
     signal hValid : std_logic;
     signal hAddress, hAddress_old : unsigned(6 downto 0);
     signal reset_accum : std_logic;
-    signal en_reg_la0_stN_out  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
-    signal en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
+    signal en_reg_la0_stN  : std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
+    signal en_reg_la1_stN  : std_logic_vector(1 downto 0);
 
 begin
 
@@ -66,7 +66,8 @@ begin
                         -- Defaults
                         hValid <= '0';
                         en_reg_la0_stN <= (others => '0');
-                        row <= row+1;
+                 
+                        hAddress <= (others => '0');
 
                         if start = '1' then
                             read_done <= '1'; -- setting it now allows it to be read as done in the next cycle
@@ -77,6 +78,7 @@ begin
                             layer0_counter <= layer0_counter+1;
                             en_reg_la0_stN <= (others => '1');
                             en_reg_la0_acc <= '1';
+                            row <= row+1;
                         end if;
 
                         --! REVER, tenho de ficar neste estado até os stages estarem todos cheios. Só a partir daí é que a cada ciclo, chega um valor novo ao accumulator.
@@ -97,13 +99,13 @@ begin
                         hValid <= '0';
                         en_reg_h <= '0';
                         en_reg_la0_acc <= '1';
-                        row <= row+1;
+                        
 
                         --* Layer 0
                         en_reg_la0_stN <= (others => '1');
 
                         if row = 7 then -- if all rows have been processed, store the value+address of h and reset the counter
-                            if hAddress = 128 then  -- Check hAddress == 128
+                            if hAddress = 127 then  -- Check hAddress == 127
                                 next_state <= s_pipelineFlush;  --* Change state
                             end if;
                             en_reg_h <= '1';
@@ -113,6 +115,7 @@ begin
                             reset_accum <= '1';
                             row <= "000";
                         end if;
+                        row <= row+1;
 
 
                         --* Layer 1

@@ -41,21 +41,21 @@ architecture Behavioral of circuito is
 
   component control_unit is
     port (
-      IM_address_out  : out std_logic_vector(6 downto 0);
-      WM0_address_out : out std_logic_vector(9 downto 0);
-      WM1_address_out : out std_logic_vector(6 downto 0);
-      img             : in  unsigned(3 downto 0);
-      hAddress_out    : out unsigned(6 downto 0);
-      hValid_out      : out std_logic;
-      done            : out std_logic;
-      reset           : in  std_logic;
-      start           : in  std_logic;
-      clk             : in  std_logic;
-      en_reg_la0_stN  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
-      en_reg_la0_acc  : out std_logic; 
-      en_reg_h        : out std_logic;
-      en_reg_la1_stN  : out std_logic_vector(1 downto 0);
-      en_reg_o        : out std_logic
+      IM_address_out      : out std_logic_vector(6 downto 0);
+      WM0_address_out     : out std_logic_vector(9 downto 0);
+      WM1_address_out     : out std_logic_vector(6 downto 0);
+      img                 : in  unsigned(3 downto 0);
+      hAddress_out        : out unsigned(6 downto 0);
+      hValid_out          : out std_logic;
+      done                : out std_logic;
+      reset               : in  std_logic;
+      start               : in  std_logic;
+      clk                 : in  std_logic;
+      en_reg_la0_stN_out  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
+      en_reg_la0_acc      : out std_logic; 
+      en_reg_h            : out std_logic;
+      en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
+      en_reg_o            : out std_logic
 
     );
   end component;
@@ -120,21 +120,21 @@ begin
 
   inst_control : control_unit
     port map (
-      IM_address_out  => IM_address_out,
-      WM0_address_out => WM0_address_out,
-      WM1_address_out => WM1_address_out,
-      img             => img,
-      hAddress_out    => hAddr,
-      hValid_out      => hValid,
-      done            => done,
-      reset           => rst,
-      start           => start,
-      clk             => clk,
-      en_reg_la0_stN  => en_reg_la0_stN,
-      en_reg_la0_acc  => en_reg_la0_acc,
-      en_reg_h        => en_reg_h,
-      en_reg_la1_stN   => en_reg_la1_stN,
-      en_reg_o        => en_reg_o
+      IM_address_out       => IM_address_out,
+      WM0_address_out      => WM0_address_out,
+      WM1_address_out      => WM1_address_out,
+      img                  => img,
+      hAddress_out         => hAddr,
+      hValid_out           => hValid,
+      done                 => done,
+      reset                => rst,
+      start                => start,
+      clk                  => clk,
+      en_reg_la0_stN_out   => en_reg_la0_stN,
+      en_reg_la0_acc       => en_reg_la0_acc,
+      en_reg_h             => en_reg_h,
+      en_reg_la1_stN_out   => en_reg_la1_stN,
+      en_reg_o             => en_reg_o
     );
 
   inst_imem : IMem

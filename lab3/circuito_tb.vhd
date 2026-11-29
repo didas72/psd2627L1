@@ -393,7 +393,7 @@ begin
 
 
     start <= '1';
-    wait for clk_period;
+    wait for 100 ns;
     start <= '0';
 
     wait until done = '1';
