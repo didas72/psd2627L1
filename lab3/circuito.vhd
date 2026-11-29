@@ -55,7 +55,10 @@ architecture Behavioral of circuito is
       en_reg_la0_acc      : out std_logic; 
       en_reg_h            : out std_logic;
       en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
-      en_reg_o            : out std_logic
+      en_reg_o            : out std_logic;
+      en_reg_i_buff       : out std_logic; -- buffer input values if set to 1
+      en_reg_w0_buff      : out std_logic; -- buffer weight0 values if set to 1
+      en_reg_w1_buff      : out std_logic -- buffer weight1 values if set to 1
 
     );
   end component;
@@ -134,7 +137,10 @@ begin
       en_reg_la0_acc       => en_reg_la0_acc,
       en_reg_h             => en_reg_h,
       en_reg_la1_stN_out   => en_reg_la1_stN,
-      en_reg_o             => en_reg_o
+      en_reg_o             => en_reg_o,
+      en_reg_i_buff        => en_reg_i_buff,
+      en_reg_w0_buff       => en_reg_w0_buff,
+      en_reg_w1_buff       => en_reg_w1_buff
     );
 
   inst_imem : IMem

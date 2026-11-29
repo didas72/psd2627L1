@@ -30,7 +30,7 @@ architecture behavioral of control_unit is
     type fsm_state is (s_pipelineFill, s_pipelineRun, s_pipelineFlush); --! Voltar a colocar o s_getResult
 
     signal current_state, next_state : fsm_state;
-    signal layer0_counter : unsigned(3 downto 0) := "1111"; -- 7 layers of adders + 1 multiplier
+    signal layer0_counter : unsigned(3 downto 0) := (others => '0'); -- 7 layers of adders + 1 multiplier
     signal read_done : std_logic;
     signal row : unsigned(2 downto 0) := (others => '0'); -- each image has 7 rows (784 pixels / 112) + 1 empty
     signal IM_address : std_logic_vector(6 downto 0);
@@ -85,7 +85,7 @@ begin
                         end if;
 
                         --! REVER, tenho de ficar neste estado até os stages estarem todos cheios. Só a partir daí é que a cada ciclo, chega um valor novo ao accumulator.
-                        if layer0_counter = 7 then
+                        if layer0_counter = 6 then
                             next_state <= s_pipelineRun; --* pipeline filled, go to "run" state
                         end if;
 
@@ -194,7 +194,7 @@ begin
     IM_address_out <= IM_address;
     WM0_address_out <= WM0_address;
     WM1_address_out <= WM1_address;
-    hAddress_out <= hAddress; 
+    hAddress_out <= hAddress_old; 
     hValid_out <= hValid;
     en_reg_la0_stN_out <= en_reg_la0_stN;
     en_reg_la1_stN_out <= en_reg_la1_stN;

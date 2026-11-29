@@ -12,14 +12,14 @@
    </db_ref_list>
    <zoom_setting>
       <ZoomStartTime time="0.000 ns"></ZoomStartTime>
-      <ZoomEndTime time="308.001 ns"></ZoomEndTime>
-      <Cursor1Time time="255.000 ns"></Cursor1Time>
+      <ZoomEndTime time="314.001 ns"></ZoomEndTime>
+      <Cursor1Time time="295.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="267"></NameColumnWidth>
-      <ValueColumnWidth column_width="141"></ValueColumnWidth>
+      <ValueColumnWidth column_width="129"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="18" />
+   <WVObjectSize size="24" />
    <wvobject type="logic" fp_name="/circuito_tb/clk">
       <obj_property name="ElementShortName">clk</obj_property>
       <obj_property name="ObjectShortName">clk</obj_property>
@@ -61,6 +61,10 @@
       <obj_property name="ElementShortName">en_reg_h</obj_property>
       <obj_property name="ObjectShortName">en_reg_h</obj_property>
    </wvobject>
+   <wvobject type="array" fp_name="/circuito_tb/uut/inst_control/layer0_counter">
+      <obj_property name="ElementShortName">layer0_counter[3:0]</obj_property>
+      <obj_property name="ObjectShortName">layer0_counter[3:0]</obj_property>
+   </wvobject>
    <wvobject type="array" fp_name="/circuito_tb/uut/inst_control/en_reg_la1_stN_out">
       <obj_property name="ElementShortName">en_reg_la1_stN_out[1:0]</obj_property>
       <obj_property name="ObjectShortName">en_reg_la1_stN_out[1:0]</obj_property>
@@ -92,5 +96,25 @@
    <wvobject type="array" fp_name="/circuito_tb/uut/inst_control/WM1_address">
       <obj_property name="ElementShortName">WM1_address[6:0]</obj_property>
       <obj_property name="ObjectShortName">WM1_address[6:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/circuito_tb/uut/inst_datapath/reg_la0_st2">
+      <obj_property name="ElementShortName">reg_la0_st2[55:0][12:0]</obj_property>
+      <obj_property name="ObjectShortName">reg_la0_st2[55:0][12:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/circuito_tb/uut/inst_datapath/reg_la0_st1">
+      <obj_property name="ElementShortName">reg_la0_st1[111:0][11:0]</obj_property>
+      <obj_property name="ObjectShortName">reg_la0_st1[111:0][11:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/circuito_tb/uut/inst_imem/data">
+      <obj_property name="ElementShortName">data[447:0]</obj_property>
+      <obj_property name="ObjectShortName">data[447:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/circuito_tb/uut/inst_datapath/input_bus">
+      <obj_property name="ElementShortName">input_bus[447:0]</obj_property>
+      <obj_property name="ObjectShortName">input_bus[447:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/circuito_tb/uut/inst_datapath/weight0_bus">
+      <obj_property name="ElementShortName">weight0_bus[895:0]</obj_property>
+      <obj_property name="ObjectShortName">weight0_bus[895:0]</obj_property>
    </wvobject>
 </wave_config>

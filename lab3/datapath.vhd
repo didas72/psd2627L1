@@ -171,7 +171,7 @@ begin
                     reg_la0_st1(i) <=
                         std_logic_vector(
                             signed(input_buff((i+1)*INPUT_WIDTH-1 downto i*INPUT_WIDTH)) *
-                            signed(weight0_buff((i+1)*WEIGHT0_WIDTH-1 downto i*WEIGHT0_WIDTH))
+                            signed(weight0_buff((i+1)*WEIGHT0_WIDTH-1 downto i*WEIGHT0_WIDTH))  -- input_buff -- input_bus w0_buff -- w0_bus
                         );
                 end loop;
             end if;
