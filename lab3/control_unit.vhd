@@ -18,7 +18,10 @@ entity control_unit is
         en_reg_la0_acc      : out std_logic; 
         en_reg_h            : out std_logic;
         en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
-        en_reg_o            : out std_logic
+        en_reg_o            : out std_logic;
+        en_reg_i_buff       : out std_logic := '1';
+        en_reg_w0_buff      : out std_logic := '1';
+        en_reg_w1_buff      : out std_logic := '1'
     );
 end control_unit;
 
