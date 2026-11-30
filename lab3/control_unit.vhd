@@ -102,6 +102,7 @@ begin
                         hValid <= '0';
                         en_reg_h <= '0';
                         en_reg_la0_acc <= '1';
+                        reset_accum <= '0';
                         
 
                         --* Layer 0
