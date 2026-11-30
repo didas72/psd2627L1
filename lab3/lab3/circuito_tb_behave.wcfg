@@ -11,15 +11,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="10,754.000 ns"></ZoomStartTime>
-      <ZoomEndTime time="11,049.401 ns"></ZoomEndTime>
-      <Cursor1Time time="11,000.000 ns"></Cursor1Time>
+      <ZoomStartTime time="178.833 ns"></ZoomStartTime>
+      <ZoomEndTime time="254.834 ns"></ZoomEndTime>
+      <Cursor1Time time="250.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
-      <NameColumnWidth column_width="267"></NameColumnWidth>
-      <ValueColumnWidth column_width="124"></ValueColumnWidth>
+      <NameColumnWidth column_width="287"></NameColumnWidth>
+      <ValueColumnWidth column_width="174"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="26" />
+   <WVObjectSize size="27" />
    <wvobject fp_name="/circuito_tb/clk" type="logic">
       <obj_property name="ElementShortName">clk</obj_property>
       <obj_property name="ObjectShortName">clk</obj_property>
@@ -39,6 +39,10 @@
    <wvobject fp_name="/circuito_tb/uut/inst_datapath/reg_h" type="array">
       <obj_property name="ElementShortName">reg_h[21:0]</obj_property>
       <obj_property name="ObjectShortName">reg_h[21:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/circuito_tb/uut/inst_datapath/reg_la0_acc" type="array">
+      <obj_property name="ElementShortName">reg_la0_acc[21:0]</obj_property>
+      <obj_property name="ObjectShortName">reg_la0_acc[21:0]</obj_property>
    </wvobject>
    <wvobject fp_name="/circuito_tb/hValid" type="logic">
       <obj_property name="ElementShortName">hValid</obj_property>
