@@ -21,7 +21,8 @@ entity control_unit is
         en_reg_o            : out std_logic;
         en_reg_i_buff       : out std_logic := '1';
         en_reg_w0_buff      : out std_logic := '1';
-        en_reg_w1_buff      : out std_logic := '1'
+        en_reg_w1_buff      : out std_logic := '1';
+        reset_accum         : out std_logic
     );
 end control_unit;
 
@@ -38,7 +39,6 @@ architecture behavioral of control_unit is
     signal WM1_address : std_logic_vector(6 downto 0);
     signal hValid : std_logic;
     signal hAddress, hAddress_old : unsigned(6 downto 0);
-    signal reset_accum : std_logic;
     signal en_reg_la0_stN  : std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
     signal en_reg_la1_stN  : std_logic_vector(1 downto 0);
 

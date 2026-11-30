@@ -42,7 +42,9 @@ entity datapath is
         h_out : out std_logic_vector(22-1 downto 0);
 
         -- === Result output ===
-        result : out std_logic_vector(3 downto 0)
+        result : out std_logic_vector(3 downto 0);
+
+        reset_accum : in std_logic
     );
 end;
 
@@ -84,13 +86,17 @@ architecture archi of datapath is
     signal reg_i_addr : signed(2 downto 0);
     signal reg_w0_addr : signed(2 downto 0);
     signal reg_w1_addr : signed(2 downto 0);
+
 begin
     -- Address outputs
     --input_addr <= std_logic_vector(reg_i_addr);
     --weight0_addr <= std_logic_vector(reg_w0_addr);
     --weight1_addr <= std_logic_vector(reg_w1_addr);
 
+    
     h_out <= reg_h;
+
+    
 
     process (clk, rst)
     begin
@@ -301,6 +307,11 @@ begin
                 gen_o: for i in 0 to 10-1 loop -- This is still parallel
                     reg_o(i) <= reg_la1_st2(i);
                 end loop;
+            end if;
+
+
+            if reset_accum = '1' then
+                reg_la0_acc <= (others => '0');   -- CONFIRMAR SE É O reg_la0_acc
             end if;
 
             end if;

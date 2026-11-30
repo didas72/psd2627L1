@@ -38,6 +38,7 @@ architecture Behavioral of circuito is
   signal en_reg_h        : std_logic;
   signal en_reg_la1_stN  : std_logic_vector(2-1 downto 0);
   signal en_reg_o        : std_logic;
+  signal reset_accum     : std_logic;
 
   component control_unit is
     port (
@@ -58,7 +59,8 @@ architecture Behavioral of circuito is
       en_reg_o            : out std_logic;
       en_reg_i_buff       : out std_logic; -- buffer input values if set to 1
       en_reg_w0_buff      : out std_logic; -- buffer weight0 values if set to 1
-      en_reg_w1_buff      : out std_logic -- buffer weight1 values if set to 1
+      en_reg_w1_buff      : out std_logic; -- buffer weight1 values if set to 1
+      reset_accum         : out std_logic
 
     );
   end component;
@@ -115,7 +117,8 @@ architecture Behavioral of circuito is
       weight0_bus    : in  std_logic_vector((WEIGHT0_WIDTH*MULT_COUNT)-1 downto 0);
       weight1_bus    : in  std_logic_vector(79 downto 0);
       h_out          : out std_logic_vector(22-1 downto 0);
-      result         : out std_logic_vector(3 downto 0)
+      result         : out std_logic_vector(3 downto 0);
+      reset_accum    : in std_logic
     );
   end component;
 
@@ -140,7 +143,8 @@ begin
       en_reg_o             => en_reg_o,
       en_reg_i_buff        => en_reg_i_buff,
       en_reg_w0_buff       => en_reg_w0_buff,
-      en_reg_w1_buff       => en_reg_w1_buff
+      en_reg_w1_buff       => en_reg_w1_buff,
+      reset_accum          => reset_accum
     );
 
   inst_imem : IMem
@@ -192,7 +196,8 @@ begin
       weight0_bus    => weight0_bus,
       weight1_bus    => weight1_bus,
       h_out          => hOut,
-      result         => result
+      result         => result,
+      reset_accum    => reset_accum
     );
 
 end Behavioral;
