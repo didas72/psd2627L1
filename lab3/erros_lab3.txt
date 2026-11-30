@@ -1,0 +1,120 @@
+===============================================================================
+LOG DE ERROS - LAB 3 (MLP Classifier for MNIST)
+===============================================================================
+
+1. ERROS PRINCIPAIS QUE ESTRAGAM OS VALORES DE h
+-------------------------------------------------------------------------------
+
+A. Pixels de entrada tratados como signed em vez de unsigned (Critico)
+   - Onde: datapath.vhd (linhas 176-180)
+     reg_la0_st1(i) <=
+         std_logic_vector(
+             signed(input_buff((i+1)*INPUT_WIDTH-1 downto i*INPUT_WIDTH)) *
+             signed(weight0_buff((i+1)*WEIGHT0_WIDTH-1 downto i*WEIGHT0_WIDTH))
+         );
+   - Problema: Segundo o enunciado, os pixels Input sao 4 bits unsigned (0..15)
+     e os pesos w0 sao 8 bits signed (-128..127). Ao fazer signed(input_buff(...))
+     diretamente sobre 4 bits, qualquer pixel entre 8 e 15 (1000-1111) e
+     interpretado como negativo (-8 a -1).
+   - Como corrigir: Acrescentar um bit de sinal '0' ao pixel
+     (signed('0' & input_buff(...))), o que da um produto de 5x8 = 13 bits
+     signed, e fazer resize(..., 12) (ja que o intervalo [-1920, +1905] cabe
+     em 12 bits com sinal [-2048, +2047]).
+
+B. Desalinhamento total da latencia da pipeline na control_unit (Critico)
+   - Onde: control_unit.vhd (linhas 63-122)
+   - Problema 1 (Contagem de ciclos da pipeline errada): Desde que a
+     control_unit atribui IM_address / WM0_address (que sao registados, pois
+     estao dentro de if rising_edge(clk)) ate o resultado dessa linha chegar ao
+     acumulador reg_la0_acc, existem 11 ciclos de relogio:
+       1. Registo de endereco na control_unit (IM_address, WM0_address) -> +1
+       2. Leitura sincrona das memorias (IMem, WMem0) -> +1
+       3. Registos de buffer (input_buff, weight0_buff) -> +1
+       4. Arvore da Layer 0 (reg_la0_st1 ate reg_la0_st8) -> +8
+     (total: 10 ciclos ate reg_la0_st8, 11 ciclos ate acumular em reg_la0_acc).
+     Em s_pipelineFill, so espera ate layer0_counter = 6 (e alem disso, no
+     arranque, a row = 0 do neuronio 0 entra 3 vezes na pipeline antes de chegar
+     a row = 1).
+   - Problema 2 (Os mesmos contadores row e hAddress controlam a entrada E a
+     saida da pipeline): Em s_pipelineRun, row e hAddress sao usados ao mesmo
+     tempo para gerar os enderecos na entrada da pipeline (IM_address,
+     WM0_address) e para disparar en_reg_h, hValid, reset_accum e hAddress_old
+     na saida da pipeline (11 ciclos mais a frente). Como 11 nao e multiplo de 8
+     (nem de 7), o acumulador e capturado e feito reset a meio da soma de
+     neuronios diferentes - misturando linhas de um neuronio com linhas do
+     neuronio seguinte. E por isso que no simulate.log neuronios que deviam dar
+     0 dao valores positivos (234, 132, 342, ...) e o h[10] (esperado 1708) da 0.
+
+C. hValid e hAddr chegam 1 ciclo antes de hOut
+   - Onde: control_unit.vhd (linhas 115-117), datapath.vhd (linhas 270-276) e
+     circuito_tb.vhd (linhas 407-423)
+   - Problema: A control_unit ativa en_reg_h <= '1' e hValid <= '1' no mesmo
+     flanco de relogio. No flanco seguinte:
+       * o datapath carrega reg_h <= ReLU(reg_la0_acc) (logo hOut so fica
+         atualizado depois desse flanco);
+       * o check_proc do testbench ve hValid = '1' nesse mesmo flanco e le o
+         valor anterior de hOut (atrasado 1 ciclo).
+   - Como corrigir: Atrasar hValid e hAddr 1 ciclo em relacao a en_reg_h.
+
+D. reset_accum apaga o valor que chega de reg_la0_st8 no mesmo ciclo
+   - Onde: datapath.vhd (linhas 262-267 e linhas 313-315)
+   - Problema: if reset_accum = '1' then reg_la0_acc <= (others => '0'); esta
+     depois de if en_reg_la0_acc = '1'. Quando ambos estao a '1' no mesmo
+     ciclo, o ultimo assignment ganha, reg_la0_acc vai a 0 e o valor que chegou
+     em reg_la0_st8 nesse ciclo e descartado.
+       * Se quiserem 7 ciclos/neuronio (sem bolha), no 1.o ciclo de cada
+         neuronio o acumulador deve carregar
+         reg_la0_acc <= std_logic_vector(resize(signed(reg_la0_st8), 22))
+         (em vez de limpar a zero).
+       * Se mantiverem 8 ciclos/neuronio (usando a linha em branco row = 7 da
+         IMem), reset_accum = '1' so nao perde dados se coincidir exatamente
+         com o ciclo em que a linha em branco (row = 7) chega a reg_la0_st8.
+
+E. row <= "000"; e sobrescrito por row <= row + 1;
+   - Onde: control_unit.vhd (linhas 111-122)
+     if row = 7 then
+         ...
+         row <= "000";
+     end if;
+     row <= row+1;
+   - Problema: Como row <= row + 1; nao esta num else, anula sempre
+     row <= "000";. So volta a 0 por overflow dos 3 bits (7 + 1 = 0). Alem
+     disso, cada neuronio so tem 7 linhas (row = 0..6) na WMem0; quando
+     row = 7, WM0_address = 7 * hAddress + 7 le a linha 0 do neuronio seguinte
+     (multiplicada pela linha a zeros da IMem), gastando 8 ciclos/neuronio em
+     vez de 7.
+
+
+2. OUTROS ERROS ENCONTRADOS (RESET, LAYER 1 E FIM DE EXECUCAO)
+-------------------------------------------------------------------------------
+
+1. reset incompleto na control_unit (control_unit.vhd, linhas 57-59):
+   So faz next_state <= s_pipelineFill;. Nao faz reset a read_done (que nem
+   sequer tem valor inicial, fica 'U' ate start = '1'), layer0_counter, row,
+   hAddress, hAddress_old, hValid, en_reg_la0_stN, en_reg_la0_acc, en_reg_h,
+   en_reg_la1_stN, en_reg_o, reset_accum, nem aos enderecos.
+
+2. Operador <= em vez de = (control_unit.vhd, linhas 138 e 175):
+   if en_reg_la1_stN(1) <= '1' then e uma comparacao menor ou igual (sempre
+   verdadeira para '0' e '1'), pelo que en_reg_o fica sempre a '1'.
+
+3. WM1_address desalinhado com reg_h (control_unit.vhd, linha 99):
+   WM1_address usa o hAddress da entrada da Layer 0 em vez do indice m
+   correspondente ao h[m] que esta em reg_h (e tendo em conta os 2 ciclos de
+   latencia de WMem1 + weight1_buff).
+
+4. s_pipelineFlush incompleto e done nunca e atribuido (control_unit.vhd,
+   linhas 147-181):
+   Em s_pipelineFlush o row deixa de incrementar e done nao e atribuido em lado
+   nenhum, pelo que wait until done = '1' no testbench nunca termina.
+
+5. No datapath: reg_o nao e limpo no rst = '1', e o argmax (result) ainda nao
+   esta implementado.
+
+
+3. NOTA SOBRE gen_swap_im
+-------------------------------------------------------------------------------
+Em circuito.vhd (linhas 163-166): Confirmado no xsim e na definicao da
+BRAM_SINGLE_MACRO que em modo 64 bits ela troca de facto as duas metades de
+32 bits (DOADO/DOBDO), portanto o gen_swap_im que la esta encontra-se correto e
+devolve os pixels na ordem certa.

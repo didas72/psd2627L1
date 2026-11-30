@@ -27,18 +27,24 @@ architecture Behavioral of circuito is
   signal WM1_address_out : std_logic_vector(6 downto 0);
 
   -- Placeholder control signals until wired to control_unit
-  signal en_i_reg        : std_logic;
-  signal en_w0_reg       : std_logic;
-  signal en_w1_reg       : std_logic;
-  signal en_reg_i_buff   : std_logic;
-  signal en_reg_w0_buff  : std_logic;
-  signal en_reg_w1_buff  : std_logic;
-  signal en_reg_la0_stN  : std_logic_vector(8-1 downto 0);
-  signal en_reg_la0_acc  : std_logic;
-  signal en_reg_h        : std_logic;
-  signal en_reg_la1_stN  : std_logic_vector(2-1 downto 0);
-  signal en_reg_o        : std_logic;
-  signal reset_accum     : std_logic;
+  signal en_i_reg              : std_logic;
+  signal en_w0_reg             : std_logic;
+  signal en_w1_reg             : std_logic;
+  signal en_reg_i_buff         : std_logic;
+  signal en_reg_w0_buff        : std_logic;
+  signal en_reg_w1_buff        : std_logic;
+  signal en_reg_la0_stN        : std_logic_vector(8-1 downto 0);
+  signal en_reg_la0_acc        : std_logic;
+  signal en_reg_h              : std_logic;
+  signal en_reg_la1_stN        : std_logic_vector(2-1 downto 0);
+  signal en_reg_o              :  std_logic;
+  signal reset_accum           : std_logic;
+
+  -- signal to change memorie data
+  signal input_bus_int         : std_logic_vector((INPUT_WIDTH*MULT_COUNT)-1 downto 0);
+
+
+
 
   component control_unit is
     port (
@@ -151,8 +157,13 @@ begin
     port map (
       clk  => clk,
       addr => IM_address_out,
-      data => input_bus
+      data => input_bus_int
     );
+
+    gen_swap_im : for b in 0 to 6 generate
+      input_bus(64*b + 31 downto 64*b)      <= input_bus_int(64*b + 63 downto 64*b + 32);
+      input_bus(64*b + 63 downto 64*b + 32) <= input_bus_int(64*b + 31 downto 64*b);
+    end generate;
 
   inst_wmem0 : WMem0
     port map (
