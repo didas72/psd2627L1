@@ -96,7 +96,7 @@ begin
     dp3       => '0',
     dp2       => '0',
     dp1       => '0',
-    dp0       => '0',
+    dp0       => done,
     clk       => clk,
     dactive   => dact,
     en_disp_l => an,

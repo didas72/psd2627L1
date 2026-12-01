@@ -28,7 +28,7 @@ end control_unit;
 
 architecture behavioral of control_unit is
 
-    type fsm_state is (s_idle, s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_done);
+    type fsm_state is (s_idle, s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_getResult, s_done);
 
     signal state           : fsm_state := s_idle;
     signal fill_cnt        : unsigned(3 downto 0) := (others => '0');
@@ -49,6 +49,8 @@ architecture behavioral of control_unit is
     signal last_h_la1_st0  : std_logic := '0';
     signal last_h_la1_st1  : std_logic := '0';
     signal last_h_o        : std_logic := '0';
+    signal result_cnt      : unsigned(1 downto 0) := (others => '0');
+    signal start_released  : std_logic := '0';
 
 begin
 
@@ -78,6 +80,8 @@ begin
                 last_h_la1_st0  <= '0';
                 last_h_la1_st1  <= '0';
                 last_h_o        <= '0';
+                result_cnt      <= (others => '0');
+                start_released  <= '0';
             else
                 -- Defaults for single-cycle pulses and Layer 1 pipeline shift
                 hValid            <= '0';
@@ -225,8 +229,21 @@ begin
                         end if;
 
                         if last_h_o = '1' then
-                            done  <= '1';
-                            state <= s_done;
+                            result_cnt <= (others => '0');
+                            state      <= s_getResult;
+                        end if;
+
+                    --* s_getResult -----------------------------------------------
+                    when s_getResult =>
+                        en_reg_la0_stN <= (others => '0');
+                        en_reg_la0_acc <= '0';
+
+                        if result_cnt = 1 then
+                            done           <= '1';
+                            start_released <= '0';
+                            state          <= s_done;
+                        else
+                            result_cnt <= result_cnt + 1;
                         end if;
 
                     --* s_done ----------------------------------------------------
@@ -234,6 +251,22 @@ begin
                         done           <= '1';
                         en_reg_la0_stN <= (others => '0');
                         en_reg_la0_acc <= '0';
+                        reset_accum    <= '1';
+
+                        if start = '0' then
+                            start_released <= '1';
+                        elsif start_released = '1' and start = '1' then
+                            done           <= '0';
+                            l0_done        <= '0';
+                            reset_accum    <= '0';
+                            IM_address     <= std_logic_vector(resize(8 * img, 7));
+                            WM0_address    <= (others => '0');
+                            in_m           <= (others => '0');
+                            in_row         <= to_unsigned(1, 3);
+                            fill_cnt       <= (others => '0');
+                            en_reg_la0_stN <= (others => '1');
+                            state          <= s_pipelineFill;
+                        end if;
 
                 end case;
             end if;

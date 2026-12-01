@@ -385,7 +385,7 @@ begin
   begin
     rst   <= '1';
     start <= '0';
-    img   <= "0000"; 
+    img   <= "0001"; 
     wait for 100 ns;
 
     rst   <= '0';
