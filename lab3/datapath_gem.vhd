@@ -10,10 +10,7 @@ entity datapath is
         rst : in std_logic;
 
         -- === Control inputs ===
-        -- Address registers
-        en_i_reg : in std_logic; -- increment input address if set to 1
-        en_w0_reg : in std_logic; -- increment weight0 address if set to 1
-        en_w1_reg : in std_logic; -- increment weight1 address if set to 1
+
         -- Buffer registers
         en_reg_i_buff : in std_logic; -- buffer input values if set to 1
         en_reg_w0_buff : in std_logic; -- buffer weight0 values if set to 1
@@ -163,16 +160,6 @@ begin
                 end loop;
                 reg_result <= (others => '0');
             else
-                if en_i_reg = '1' then
-                    reg_i_addr <= reg_i_addr + 1;
-                end if;
-                if en_w0_reg = '1' then
-                    reg_w0_addr <= reg_w0_addr + 1;
-                end if;
-                if en_w1_reg = '1' then
-                    reg_w1_addr <= reg_w1_addr + 1;
-                end if;
-
                 if en_reg_i_buff = '1' then
                     input_buff <= input_bus;
                 end if;

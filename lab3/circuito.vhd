@@ -108,9 +108,6 @@ architecture Behavioral of circuito is
     port (
       clk            : in  std_logic;
       rst            : in  std_logic;
-      en_i_reg       : in  std_logic;
-      en_w0_reg      : in  std_logic;
-      en_w1_reg      : in  std_logic;
       en_reg_i_buff  : in  std_logic;
       en_reg_w0_buff : in  std_logic;
       en_reg_w1_buff : in  std_logic;
@@ -192,9 +189,6 @@ begin
     port map (
       clk            => clk,
       rst            => rst,
-      en_i_reg       => en_i_reg,
-      en_w0_reg      => en_w0_reg,
-      en_w1_reg      => en_w1_reg,
       en_reg_i_buff  => en_reg_i_buff,
       en_reg_w0_buff => en_reg_w0_buff,
       en_reg_w1_buff => en_reg_w1_buff,
