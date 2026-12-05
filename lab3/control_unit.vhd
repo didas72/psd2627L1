@@ -242,12 +242,12 @@ begin
                                 en_reg_la1_stN(0)   <= '1'; -- start layer 1
                                 out_row             <= (others => '0'); --! Necessário?
                                 
-                                if out_hAddress = 127 then -- last neuron reached the end of la0
+                                if out_hAddress = 127 then -- last neuron 
                                     l0_done         <= '1'; -- signal that la0 is done
                                     en_reg_la0_acc  <= '1'; -- perform the last accumulation
                                     last_h_la1_st0  <= '1'; -- start the last iteration of layer 1
-                                else -- last neuron not done on la0
-                                    out_row <= out_row + 1;
+                                else 
+                                    out_hAddress <= out_hAddress + 1;
                                 end if;
                             else
                                 out_row <= out_row + 1; -- wait until last neuron has reached the end of layer 0

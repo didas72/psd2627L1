@@ -46,7 +46,7 @@ architecture Behavioral of interface is
 
   signal done, hValid : std_logic;
   signal hAddr        : unsigned(6 downto 0);
-  signal hOut         : std_logic_vector(22-1 downto 0);
+  signal hOut         : std_logic_vector(26-1 downto 0);
 
   component disp7
     port (
@@ -76,7 +76,7 @@ architecture Behavioral of interface is
       done       : out std_logic;
       img        : in  unsigned(3 downto 0);
       start      : in  std_logic;
-      hOut       : out std_logic_vector(22-1 downto 0);
+      hOut       : out std_logic_vector(26-1 downto 0);
       hValid     : out std_logic;
       hAddr      : out unsigned(6 downto 0);
       result     : out std_logic_vector(3 downto 0)

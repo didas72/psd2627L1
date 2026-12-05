@@ -31,7 +31,7 @@ entity datapath is
         weight1_bus : in std_logic_vector(79 downto 0);
 
         -- === Result output buses ===
-        h_out : out std_logic_vector(22-1 downto 0);
+        h_out : out std_logic_vector(26-1 downto 0);
 
         -- === Result output ===
         result : out std_logic_vector(3 downto 0);
@@ -69,9 +69,9 @@ architecture archi of datapath is
     signal reg_la0_st6 : LA0_STAGE6_T(4-1 downto 0); -- Rounded up
     signal reg_la0_st7 : LA0_STAGE7_T(2-1 downto 0);
     signal reg_la0_st8 : std_logic_vector(19-1 downto 0);
-    signal reg_la0_acc : std_logic_vector(22-1 downto 0);
+    signal reg_la0_acc : std_logic_vector(26-1 downto 0);
     -- Intermediate register
-    signal reg_h : std_logic_vector(22-1 downto 0);
+    signal reg_h : std_logic_vector(26-1 downto 0);
     -- Layer 1
     signal reg_la1_st1 : LA1_STAGE1_T(10-1 downto 0);
     signal reg_la1_st2 : LA1_STAGE2_T(10-1 downto 0);
@@ -243,8 +243,8 @@ begin
                 -- === Layer 0 accumulator ===
                 if en_reg_la0_acc = '1' then
                     reg_la0_acc <= std_logic_vector(
-                        resize(signed(reg_la0_acc),22) +
-                        resize(signed(reg_la0_st8),22)  -- aqui deviam ser 26 bits mas esta declarado como 22
+                        resize(signed(reg_la0_acc),26) +
+                        resize(signed(reg_la0_st8),26)  -- aqui deviam ser 26 bits mas esta declarado como 26
                     );
                 end if;
 

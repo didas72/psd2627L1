@@ -10,7 +10,7 @@ entity circuito is
     done       : out std_logic; 
     img        : in  unsigned(3 downto 0);
     start      : in  std_logic;
-    hOut       : out std_logic_vector(22-1 downto 0);
+    hOut       : out std_logic_vector(26-1 downto 0);
     hValid     : out std_logic;
     hAddr      : out unsigned(6 downto 0);
     result     : out std_logic_vector(3 downto 0)
@@ -52,7 +52,7 @@ architecture Behavioral of circuito is
       WM0_address_out     : out std_logic_vector(9 downto 0);
       WM1_address_out     : out std_logic_vector(6 downto 0);
       img                 : in  unsigned(3 downto 0);
-      hAddress_out        : out unsigned(6 downto 0);
+      hAddress_buf        : out unsigned(6 downto 0);
       hValid_out          : out std_logic;
       done                : out std_logic;
       reset               : in  std_logic;
@@ -119,7 +119,7 @@ architecture Behavioral of circuito is
       input_bus      : in  std_logic_vector((INPUT_WIDTH*MULT_COUNT)-1 downto 0);
       weight0_bus    : in  std_logic_vector((WEIGHT0_WIDTH*MULT_COUNT)-1 downto 0);
       weight1_bus    : in  std_logic_vector(79 downto 0);
-      h_out          : out std_logic_vector(22-1 downto 0);
+      h_out          : out std_logic_vector(26-1 downto 0);
       result         : out std_logic_vector(3 downto 0);
       reset_accum    : in std_logic
     );
@@ -133,7 +133,7 @@ begin
       WM0_address_out      => WM0_address_out,
       WM1_address_out      => WM1_address_out,
       img                  => img,
-      hAddress_out         => hAddr,
+      hAddress_buf         => hAddr,
       hValid_out           => hValid,
       done                 => done,
       reset                => rst,
