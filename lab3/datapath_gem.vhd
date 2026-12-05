@@ -30,11 +30,6 @@ entity datapath is
         weight0_bus : in std_logic_vector((WEIGHT0_WIDTH*MULT_COUNT)-1 downto 0);
         weight1_bus : in std_logic_vector(79 downto 0);
 
-        -- === Address output buses ===
-        --input_addr : out std_logic_vector(2 downto 0);
-        --weight0_addr : out std_logic_vector(2 downto 0);
-        --weight1_addr : out std_logic_vector(2 downto 0);
-
         -- === Result output buses ===
         h_out : out std_logic_vector(22-1 downto 0);
 
@@ -87,17 +82,7 @@ architecture archi of datapath is
     signal arg_idx_s1 : ARGMAX_IDX_T;
     signal reg_result : std_logic_vector(3 downto 0);
 
-    -- === Address registers ===
-    signal reg_i_addr : signed(2 downto 0);
-    signal reg_w0_addr : signed(2 downto 0);
-    signal reg_w1_addr : signed(2 downto 0);
-
 begin
-    -- Address outputs
-    --input_addr <= std_logic_vector(reg_i_addr);
-    --weight0_addr <= std_logic_vector(reg_w0_addr);
-    --weight1_addr <= std_logic_vector(reg_w1_addr);
-
     h_out <= reg_h;
     result <= reg_result;
 
@@ -109,10 +94,6 @@ begin
     begin
         if rising_edge(clk) then
             if rst = '1' then
-                -- Address registers
-                reg_i_addr <= (others => '0');
-                reg_w0_addr <= (others => '0');
-                reg_w1_addr <= (others => '0');
                 -- Input buffers
                 input_buff <= (others => '0');
                 weight0_buff <= (others => '0');
