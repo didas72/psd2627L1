@@ -384,22 +384,29 @@ begin
   stim_proc: process
   begin
     rst   <= '1';
-    start <= '0';
-    img   <= "0001"; 
+    start <= '0'; 
     wait for 100 ns;
-
     rst   <= '0';
+    img   <= "0000";
     wait for 100 ns;
 
+    for i in 0 to 14 loop 
+        
+      img <=  to_unsigned(i, 4);  
+      wait for 100 ns;
+      start <= '1';
+      wait for 100 ns;
+      start <= '0';
 
-    start <= '1';
-    wait for 100 ns;
-    start <= '0';
-
-    wait until done = '1';
-    report "--- Execution completed ---" severity note;
-    wait for 100 ns;
-
+      wait until done = '1';
+      report "--- Image " & integer'image(i) & " success ---" severity note;
+      wait for 100 ns;
+        
+      rst <= '1';
+      wait for 100 ns;
+      rst <= '0';
+      wait for 100 ns;
+    end loop;
     wait;
   end process;
 

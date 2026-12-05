@@ -30,7 +30,7 @@ architecture behavioral of control_unit is
 
     type fsm_state is (s_init, s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_getResult, s_done); --! Voltar a colocar o s_getResult
 
-    signal current_state    : fsm_state := s_idle;
+    signal current_state    : fsm_state := s_init;
     signal next_state       : fsm_state;
 
     signal layer0_counter   : unsigned(3 downto 0) := (others => '0'); -- count up to 10. Setting addr + Reading mem + 1 multiplier stage + 7 stages of adders
@@ -87,7 +87,6 @@ begin
                 last_h_la1_st1  <= '0';
                 last_h_o        <= '0';
                 result_counter    <= (others => '0');
-                start_released  <= '0';
             else
                 -- Defaults
                 hValid            <= '0';
@@ -179,7 +178,7 @@ begin
                         en_reg_la0_acc <= '1';
 
                         if in_row = 7 then -- if all rows have been processed
-                            in_row <= (others => '0'): -- reset the rows
+                            in_row <= (others => '0'); -- reset the rows
                             if in_hAddress = 127 then  -- check hAddress == 127 (on the last neuron)
                                 next_state <= s_pipelineFlush; -- last h, start flushing
                             else
