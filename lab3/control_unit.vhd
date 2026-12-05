@@ -86,7 +86,7 @@ begin
                 last_h_la1_st0  <= '0';
                 last_h_la1_st1  <= '0';
                 last_h_o        <= '0';
-                result_counter    <= (others => '0');
+                result_counter  <= (others => '0');
             else
                 -- Defaults
                 hValid            <= '0';
@@ -96,7 +96,7 @@ begin
                 en_reg_w0_buff    <= '1';
                 en_reg_w1_buff    <= '1';
 
-                -- Shifting enables on layer 1
+                -- Shifting enables
                 en_reg_la1_stN(0) <= '0';
                 en_reg_la1_stN(1) <= en_reg_la1_stN(0);
                 en_reg_o          <= last_h_la1_st1;
@@ -266,8 +266,10 @@ begin
 
                     --* s_getResult -------------------------------------------------
                     when s_getResult =>
-                        -- layer 1 is done so it can be stopped
+                        -- layers done so they can be stopped
                         en_reg_la1_stN <= (others => '0');
+                        en_reg_la0_stN <= (others => '0');
+                        en_reg_la0_acc <= '0';
 
                         if result_counter = 1 then  -- after needed delay, it is all done
                             done           <= '1';
@@ -280,6 +282,9 @@ begin
                     --* s_done ------------------------------------------------------
                     when s_done => -- idle state, do nothing, just wait for reset
                         done           <= '1';
+                        en_reg_la0_stN <= (others => '0');
+                        en_reg_la1_stN <= (others => '0');
+                        en_reg_la0_acc <= '0';
                         
 
                 end case;
