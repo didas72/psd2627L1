@@ -28,19 +28,29 @@ end control_unit;
 
 architecture behavioral of control_unit is
 
-    type fsm_state is (s_pipelineFill, s_pipelineRun, s_pipelineFlush); --! Voltar a colocar o s_getResult
+    type fsm_state is (s_init, s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_getResult, s_done); --! Voltar a colocar o s_getResult
 
-    signal current_state, next_state : fsm_state;
-    signal layer0_counter : unsigned(3 downto 0) := (others => '0'); -- 7 layers of adders + 1 multiplier
-    signal read_done : std_logic;
-    signal row : unsigned(2 downto 0) := (others => '0'); -- each image has 7 rows (784 pixels / 112) + 1 empty
-    signal IM_address : std_logic_vector(6 downto 0);
-    signal WM0_address : std_logic_vector(9 downto 0);
-    signal WM1_address : std_logic_vector(6 downto 0);
-    signal hValid : std_logic;
-    signal hAddress, hAddress_old : unsigned(6 downto 0);
+    signal current_state    : fsm_state := s_idle;
+    signal next_state       : fsm_state;
+
+    signal layer0_counter   : unsigned(3 downto 0) := (others => '0'); -- count up to 10. Setting addr + Reading mem + 1 multiplier stage + 7 stages of adders
+    
+    signal in_hAddress, out_hAddress    : unsigned(6 downto 0) := (others => '0'); -- 128 neurons => 7 bits needed
+    signal in_row, out_row              : unsigned(2 downto 0) := (others => '0'); -- each image has 7 rows (784 pixels / 112) + 1 empty row
+    signal hValid                       : std_logic := '0';
+
+    signal IM_address   : std_logic_vector(6 downto 0) := (others => '0');
+    signal WM0_address  : std_logic_vector(9 downto 0) := (others => '0');
+    signal WM1_address  : std_logic_vector(6 downto 0) := (others => '0');
+    
     signal en_reg_la0_stN  : std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
-    signal en_reg_la1_stN  : std_logic_vector(1 downto 0);
+    signal en_reg_la1_stN  : std_logic_vector(1 downto 0) := (others => '0'); -- enables of all stages of layer 1
+
+    signal l0_done         : std_logic := '0';
+    signal last_h_la1_st0  : std_logic := '0';
+    signal last_h_la1_st1  : std_logic := '0';
+    signal last_h_o        : std_logic := '0';
+    signal result_counter  : unsigned(1 downto 0) := (others => '0'); -- counter to make sure datapath has time to calculate result before setting "done"
 
 begin
 
@@ -55,149 +65,238 @@ begin
         if rising_edge(clk) then
 
             if reset = '1' then
-                next_state <= s_pipelineFill;
+                next_state      <= s_init;
+                layer0_counter  <= (others => '0');
+                in_hAddress     <= (others => '0');
+                in_row          <= (others => '0');
+                out_hAddress    <= (others => '0');
+                out_row         <= (others => '0');
+                IM_address      <= (others => '0');
+                WM0_address     <= (others => '0');
+                WM1_address     <= (others => '0');
+                hValid          <= '0';
+                done            <= '0';
+                en_reg_la0_stN  <= (others => '0');
+                en_reg_la0_acc  <= '0';
+                en_reg_h        <= '0';
+                en_reg_la1_stN  <= (others => '0');
+                en_reg_o        <= '0';
+                reset_accum     <= '1';
+                l0_done         <= '0';
+                last_h_la1_st0  <= '0';
+                last_h_la1_st1  <= '0';
+                last_h_o        <= '0';
+                result_counter    <= (others => '0');
+                start_released  <= '0';
             else
+                -- Defaults
+                hValid            <= '0';
+                en_reg_h          <= '0';
+                reset_accum       <= '0';
+                en_reg_i_buff     <= '1';
+                en_reg_w0_buff    <= '1';
+                en_reg_w1_buff    <= '1';
+
+                -- Shifting enables on layer 1
+                en_reg_la1_stN(0) <= '0';
+                en_reg_la1_stN(1) <= en_reg_la1_stN(0);
+                en_reg_o          <= last_h_la1_st1;
+                last_h_la1_st0    <= '0';
+                last_h_la1_st1    <= last_h_la1_st0;
+                last_h_o          <= last_h_la1_st1;
+
+
                 case current_state is
 
-                    --* s_pipelineFill --------------------------------------------------
-                    when s_pipelineFill =>
-                        -- Defining addresses
-                        IM_address <= std_logic_vector(resize(8 * img + row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
-                        WM0_address <= std_logic_vector(resize(7 * hAddress + row, 10));
-                        WM1_address <= std_logic_vector(hAddress);
-                        
-                        -- Defaults
-                        hValid <= '0';
+                    --* s_init ------------------------------------------------------
+                    when s_init =>
+                        -- disable all stages and wait for start signal
+                        done <= '0';
                         en_reg_la0_stN <= (others => '0');
-                 
-                        hAddress <= (others => '0');
+                        en_reg_la0_acc <= '0';
+                        en_reg_la1_stN <= (others => '0');
+                        l0_done <= '0';
+                        reset_accum <= '0'; -- setting this to 0 is importante because otherwise it would stay permanently 1 after reset
 
                         if start = '1' then
-                            read_done <= '1'; -- setting it now allows it to be read as done in the next cycle
-                        end if;
+                            -- Defining addresses (read in the next cycle)
+                            IM_address      <= std_logic_vector(resize(8 * img + in_row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
+                            WM0_address     <= std_logic_vector(resize(7 * in_hAddress + in_row, 10)); -- log2(784)=9.6 => 10 bits
+                            WM1_address     <= std_logic_vector(hAddress); --! This is for layer 1, should I touch it here?
 
-                        --* Layer 0
-                        if read_done = '1' then -- first data is ready, operation can begin
-                            layer0_counter <= layer0_counter+1;
-                            en_reg_la0_stN <= (others => '1');
-                            en_reg_la0_acc <= '1';
-                            row <= row+1;
-                        end if;
-
-                        --! REVER, tenho de ficar neste estado até os stages estarem todos cheios. Só a partir daí é que a cada ciclo, chega um valor novo ao accumulator.
-                        if layer0_counter = 6 then
-                            next_state <= s_pipelineRun; --* pipeline filled, go to "run" state
+                            in_row         <= in_row + 1; -- increment the row
+                            en_reg_la0_stN <= (others => '1'); -- enable layer 0
+                            next_state     <= s_pipelineFill; -- the pipeline will start to fill up
                         end if;
 
 
-
-                    --* s_pipelineRun ---------------------------------------------------
-                    when s_pipelineRun =>
-                        -- Defining addresses
-                        IM_address <= std_logic_vector(resize(8 * img + row,7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
-                        WM0_address <= std_logic_vector(resize(7 * hAddress + row, 10));
-                        WM1_address <= std_logic_vector(hAddress);
-                        
+                    --* s_pipelineFill ----------------------------------------------
+                    when s_pipelineFill =>
                         -- Defaults
-                        hValid <= '0';
-                        en_reg_h <= '0';
-                        en_reg_la0_acc <= '1';
-                        reset_accum <= '0';
-                        
-
-                        --* Layer 0
                         en_reg_la0_stN <= (others => '1');
+                        en_reg_la0_acc <= '0';
+                        h_valid <= '0';
+                        
+                        -- Defining address for the new row of pixels
+                        IM_address <= std_logic_vector(resize(8 * img + in_row, 7));
+                        
+                        if in_row < 7 then -- there are still pixels to process
+                            WM0_address <= std_logic_vector(resize(7 * in_hAddress + in_row, 10)); -- get this row's weights
+                        else -- ! Necessário?
+                            WMO_address <= (others => '0'); -- reset the WMO_address, new h_Address will come
+                        end if;
 
-                        if row = 7 then -- if all rows have been processed, store the value+address of h and reset the counter
-                            if hAddress = 127 then  -- Check hAddress == 127
-                                next_state <= s_pipelineFlush;  --* Change state
+                        if in_row = 7 then  -- all rows of the image done, go to the next h
+                            in_row => (others => '0');
+                            in_hAddress => in_hAddress + 1;
+                        else -- else, go to the next row
+                            in_row => in_row + 1;
+                        end if;
+                        
+                        if layer0_counter = 9 then -- pipeline full
+                            en_reg_la0_acc <= '1';  -- store first acc value
+                            out_hAddress   <= (others => '0'); -- the first h will be ready (--!activation?)
+                            out_row        <= (others => '0');
+                            next_state     <= s_pipelineRun; -- the pipeline can run normally now
+                        else
+                            layer0_counter <= layer0_counter + 1; -- one more stage was filled
+                        end if;
+
+
+                    --* s_pipelineRun -----------------------------------------------
+                    when s_pipelineRun =>
+                        --* Pipeline input
+                        -- Defining addresses
+                        IM_address <= std_logic_vector(resize(8 * img + in_row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
+                        if in_row < 7 then -- there are still pixels to process
+                            WM0_address <= std_logic_vector(resize(7 * in_hAddress + in_row, 10)); -- get this row's weights
+                        else -- ! Necessário?
+                            WM0_address <= (others => '0'); -- reset the WM0_address, new h_Address will come
+                        end if;
+
+                        -- Defaults
+                        en_reg_la0_stN <= (others => '1');
+                        en_reg_la0_acc <= '1';
+
+                        if in_row = 7 then -- if all rows have been processed
+                            in_row <= (others => '0'): -- reset the rows
+                            if in_hAddress = 127 then  -- check hAddress == 127 (on the last neuron)
+                                next_state <= s_pipelineFlush; -- last h, start flushing
+                            else
+                                in_hAddress <= in_hAddress + 1; -- go to the next h
                             end if;
-                            en_reg_h <= '1';
-                            hValid <= '1';
-                            hAddress_old <= hAddress;
-                            hAddress <= hAddress+1;
-                            reset_accum <= '1';
-                            row <= "000";
-                        end if;
-                        row <= row+1;
-
-
-                        --* Layer 1
-                        if hValid = '1' then
-                            en_reg_la1_stN(0) <= '1';
                         else
-                            en_reg_la1_stN(0) <= '0';
+                            in_row <= in_row + 1; -- more rows to process
                         end if;
 
-                        if en_reg_la1_stN(0) = '1' then
-                            en_reg_la1_stN(1) <= '1';
+
+                        --* Pipeline output
+                        if out_row = 5 then
+                            -- Set WM1_address 2 cycles before h is ready in the register (mem access + input register)
+                            WM1_address <= std_logic_vector(out_hAddress);
+                            out_row     <= out_row + 1;
+                        elsif out_row = 6 then
+                            -- Store the new h and reset the accumulator while the memory is at the blank row
+                            en_reg_h       <= '1';
+                            reset_accum    <= '1';
+                            en_reg_la0_acc <= '0';
+                            out_row        <= out_row + 1;
+                        elsif out_row = 7 then
+                            -- hValid delayed 1 cycle after en_reg_h so the new h value is ready to read
+                            h_valid             <= '1';
+                            hAddress_old        <= hAddress_out; -- store the hAddress so it is known by the testbench/top circuit
+                            en_reg_la1_stN(0)   <= '1'; -- start layer 1
+                            hAddress_out        <= hAddress_out + 1; -- unto the next neuron, this one is done
+                            out_row             <= (others => '0'); -- new neuron => reset row counter
                         else
-                            en_reg_la1_stN(1) <= '0';
+                            out_row <= out_row + 1; -- normal operation, no special actions needed
                         end if;
-
-                        if en_reg_la1_stN(1) <= '1' then
-                            en_reg_o <= '1';
-                        else
-                            en_reg_o <= '0';
-                        end if;
-
 
                     
-                    --* s_pipelineFlush -------------------------------------------------
+                    --* s_pipelineFlush ---------------------------------------------
                     when s_pipelineFlush =>
                         -- Defining addresses
                         IM_address <= std_logic_vector(resize(8 * img + row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
                         WM0_address <= std_logic_vector(resize(7 * hAddress + row, 10));
-                        WM1_address <= std_logic_vector(hAddress);
+                        
+                        WM1_address <= std_logic_vector(out_hAddress);
 
-                        --* Layer 0
-                        en_reg_la0_stN <= (others => '1');
+                        if l0_done = '0' then
+                            -- exact same operation of l0 as during pipelineRun but without going for next neuron since there is none
+                            en_reg_la0_stN <= (others => '1');
+                            en_reg_la0_acc <= '1'
 
-                        if row = 7 then -- if all rows have been processed, store the value+address of h and reset the counter
-                            en_reg_h <= '1';
-                            hValid <= '1';
-                            hAddress_old <= hAddress;
+                            if out_row = 5 then
+                                -- Set WM1_address 2 cycles before h is ready in the register (mem access + input register)
+                                WM1_address <= std_logic_vector(out_hAddress);
+                                out_row     <= out_row + 1;
+                            elsif out_row = 6 then
+                                -- Store the new h and reset the accumulator while the memory is at the blank row
+                                en_reg_h       <= '1';
+                                reset_accum    <= '1';
+                                en_reg_la0_acc <= '0';
+                                out_row        <= out_row + 1;
+                            elsif out_row = 7 then
+                                -- hValid delayed 1 cycle after en_reg_h so the new h value is ready to read
+                                h_valid             <= '1';
+                                hAddress_old        <= hAddress_out; -- store the hAddress so it is known by the testbench/top circuit
+                                en_reg_la1_stN(0)   <= '1'; -- start layer 1
+                                out_row             <= (others => '0'); --! Necessário?
+                                
+                                if out_hAddress = 127 then -- last neuron reached the end of la0
+                                    l0_done         <= '1'; -- signal that la0 is done
+                                    en_reg_la0_acc  <= '1'; -- perform the last accumulation
+                                    last_h_la1_st0  <= '1'; -- start the last iteration of layer 1
+                                else -- last neuron not done on la0
+                                    out_row <= out_row + 1;
+                                end if;
+                            else
+                                out_row <= out_row + 1; -- wait until last neuron has reached the end of layer 0
+                            end if;
+
+                        else    -- layer 0 is done, shut it down
+                            en_reg_la0_stN <= (others => '0');
+                            eb_reg_la0_acc <= '0';
                         end if;
 
-                        --* Layer 1
-                        if hValid = '1' then
-                            en_reg_la1_stN(0) <= '1';
-                        else
-                            en_reg_la1_stN(0) <= '0';
-                        end if;
-
-                        if en_reg_la1_stN(0) = '1' then
-                            en_reg_la1_stN(1) <= '1';
-                        else
-                            en_reg_la1_stN(1) <= '0';
-                        end if;
-
-                        if en_reg_la1_stN(1) <= '1' then
-                            en_reg_o <= '1';
-                            
-                            --next_state <= s_getResult;  --* Change state
-                        else
-                            en_reg_o <= '0';
-                        end if;
-
+                        if last_h_o = '1' then -- after required delays for layer 1 processing (enable shifts), result is ready to be calculated
+                            result_counter <= (others => '0'); -- reset result counter, it will count the number of cycles needed by the datapath to get the result
+                            next_state <= s_getResult;
+                        end if; 
 
 
                     --* s_getResult -------------------------------------------------
-                    --when s_getResult =>
-                    --! FINISH THIS WHEN COMPARATORS ARE READY
-                    
+                    when s_getResult =>
+                        -- layer 1 is done so it can be stopped
+                        en_reg_la1_stN <= (others => '0');
+                        en_reg_la1_acc <= '0';
+
+                        if result_counter = 1 then  -- after needed delay, it is all done
+                            done           <= '1';
+                            next_state     <= s_done;
+                        else
+                            result_counter <= result_counter + 1; -- wait for datapath two stage pipeline on result
+                        end if;
+
+
+                    --* s_done ------------------------------------------------------
+                    when s_done => -- idle state, do nothing, just wait for reset
+                        done           <= '1';
                         
+
                 end case;
             end if;
         end if;
     end process;
     
-    IM_address_out <= IM_address;
-    WM0_address_out <= WM0_address;
-    WM1_address_out <= WM1_address;
-    hAddress_out <= hAddress_old; 
-    hValid_out <= hValid;
+    -- Connect the signals inside the control unit to the port (needed because of some vhdl rule, it was giving errors in Vidado about reading from outputs)
+    IM_address_out     <= IM_address;
+    WM0_address_out    <= WM0_address;
+    WM1_address_out    <= WM1_address;
+    hAddress_out       <= hAddress_old;
+    hValid_out         <= hValid;
     en_reg_la0_stN_out <= en_reg_la0_stN;
     en_reg_la1_stN_out <= en_reg_la1_stN;
+
 
 end behavioral;
