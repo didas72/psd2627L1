@@ -12,9 +12,7 @@ entity datapath is
         -- === Control inputs ===
 
         -- Buffer registers
-        en_reg_i_buff : in std_logic; -- buffer input values if set to 1
-        en_reg_w0_buff : in std_logic; -- buffer weight0 values if set to 1
-        en_reg_w1_buff : in std_logic; -- buffer weight1 values if set to 1
+        en_reg_mem_buff : in std_logic; -- buffer memory values if set to 1
         -- Data registers (L0 enables)
         en_reg_la0_stN : in std_logic_vector(8-1 downto 0); -- save result of layer 0 stage N+1 if bit N is set to 1
         en_reg_la0_acc : in std_logic; -- add en_reg_la0_st8 to the accumulator if set to 1
@@ -141,13 +139,9 @@ begin
                 end loop;
                 reg_result <= (others => '0');
             else
-                if en_reg_i_buff = '1' then
+                if en_reg_mem_buff = '1' then
                     input_buff <= input_bus;
-                end if;
-                if en_reg_w0_buff = '1' then
                     weight0_buff <= weight0_bus;
-                end if;
-                if en_reg_w1_buff = '1' then
                     weight1_buff <= weight1_bus;
                 end if;
 
