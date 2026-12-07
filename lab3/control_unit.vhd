@@ -19,9 +19,7 @@ entity control_unit is
         en_reg_h            : out std_logic;
         en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
         en_reg_o            : out std_logic;
-        en_reg_i_buff       : out std_logic;
-        en_reg_w0_buff      : out std_logic;
-        en_reg_w1_buff      : out std_logic;
+        en_reg_mem          : out std_logic;
         reset_accum         : out std_logic
     );
 end control_unit;
@@ -88,17 +86,13 @@ begin
                 last_h_la1_st1  <= '0';
                 en_reg_o_aux    <= '0';
                 result_counter  <= (others => '0');
-                en_reg_i_buff   <= '0';
-                en_reg_w0_buff  <= '0';
-                en_reg_w1_buff  <= '0';
+                en_reg_mem      <= '0'; 
             else
                 -- Defaults
                 hValid            <= '0';
                 en_reg_h          <= '0';
                 reset_accum       <= '0';
-                en_reg_i_buff     <= '1';
-                en_reg_w0_buff    <= '1';
-                en_reg_w1_buff    <= '1';
+                en_reg_mem        <= '1';
 
                 -- Shifting enables
                 en_reg_la1_stN(0) <= '0';

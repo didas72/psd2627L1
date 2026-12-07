@@ -30,9 +30,7 @@ architecture Behavioral of circuito is
   signal en_i_reg              : std_logic;
   signal en_w0_reg             : std_logic;
   signal en_w1_reg             : std_logic;
-  signal en_reg_i_buff         : std_logic;
-  signal en_reg_w0_buff        : std_logic;
-  signal en_reg_w1_buff        : std_logic;
+  signal en_reg_mem            : std_logic;
   signal en_reg_la0_stN        : std_logic_vector(8-1 downto 0);
   signal en_reg_la0_acc        : std_logic;
   signal en_reg_h              : std_logic;
@@ -63,9 +61,7 @@ architecture Behavioral of circuito is
       en_reg_h            : out std_logic;
       en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
       en_reg_o            : out std_logic;
-      en_reg_i_buff       : out std_logic; -- buffer input values if set to 1
-      en_reg_w0_buff      : out std_logic; -- buffer weight0 values if set to 1
-      en_reg_w1_buff      : out std_logic; -- buffer weight1 values if set to 1
+      en_reg_mem          : out std_logic; -- buffer input values if set to 1
       reset_accum         : out std_logic
 
     );
@@ -108,9 +104,7 @@ architecture Behavioral of circuito is
     port (
       clk            : in  std_logic;
       rst            : in  std_logic;
-      en_reg_i_buff  : in  std_logic;
-      en_reg_w0_buff : in  std_logic;
-      en_reg_w1_buff : in  std_logic;
+      en_reg_mem_buff  : in  std_logic;
       en_reg_la0_stN : in  std_logic_vector(8-1 downto 0);
       en_reg_la0_acc : in  std_logic;
       en_reg_h       : in  std_logic;
@@ -144,9 +138,7 @@ begin
       en_reg_h             => en_reg_h,
       en_reg_la1_stN_out   => en_reg_la1_stN,
       en_reg_o             => en_reg_o,
-      en_reg_i_buff        => en_reg_i_buff,
-      en_reg_w0_buff       => en_reg_w0_buff,
-      en_reg_w1_buff       => en_reg_w1_buff,
+      en_reg_mem           => en_reg_mem,
       reset_accum          => reset_accum
     );
 
@@ -189,9 +181,7 @@ begin
     port map (
       clk            => clk,
       rst            => rst,
-      en_reg_i_buff  => en_reg_i_buff,
-      en_reg_w0_buff => en_reg_w0_buff,
-      en_reg_w1_buff => en_reg_w1_buff,
+      en_reg_mem_buff  => en_reg_mem,
       en_reg_la0_stN => en_reg_la0_stN,
       en_reg_la0_acc => en_reg_la0_acc,
       en_reg_h       => en_reg_h,

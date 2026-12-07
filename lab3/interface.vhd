@@ -84,7 +84,7 @@ architecture Behavioral of interface is
   end component;
 
 begin
-  led <= sw_reg;
+  led(0) <= done ;
 
   dact <= "1111";
 
@@ -127,7 +127,7 @@ begin
       clk_i    => clk,
       signal_o => btnDeBnc
       );
-
+  
   process (clk)
   begin
     if rising_edge(clk) then
