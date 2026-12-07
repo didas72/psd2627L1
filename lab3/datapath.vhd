@@ -31,7 +31,7 @@ entity datapath is
         weight1_bus : in std_logic_vector(79 downto 0);
 
         -- === Result output buses ===
-        h_out : out std_logic_vector(26-1 downto 0);
+        h_out : out std_logic_vector(22-1 downto 0);
 
         -- === Result output ===
         result : out std_logic_vector(3 downto 0);
@@ -69,9 +69,9 @@ architecture archi of datapath is
     signal reg_la0_st6 : LA0_STAGE6_T(4-1 downto 0); -- Rounded up
     signal reg_la0_st7 : LA0_STAGE7_T(2-1 downto 0);
     signal reg_la0_st8 : std_logic_vector(19-1 downto 0);
-    signal reg_la0_acc : std_logic_vector(26-1 downto 0);
+    signal reg_la0_acc : std_logic_vector(22-1 downto 0);
     -- Intermediate register
-    signal reg_h : std_logic_vector(26-1 downto 0);
+    signal reg_h : std_logic_vector(22-1 downto 0);
     -- Layer 1
     signal reg_la1_st1 : LA1_STAGE1_T(10-1 downto 0);
     signal reg_la1_st2 : LA1_STAGE2_T(10-1 downto 0);
@@ -157,8 +157,8 @@ begin
                     gen_la0_st1: for i in 0 to 112-1 loop -- This is still parallel
                         reg_la0_st1(i) <=
                             std_logic_vector(
-                                resize(signed('0' & input_buff((i+1)*INPUT_WIDTH-1 downto i*INPUT_WIDTH)) *
-                                signed(weight0_buff((i+1)*WEIGHT0_WIDTH-1 downto i*WEIGHT0_WIDTH)), 12)  -- input_buff -- input_bus w0_buff -- w0_bus
+                                signed(input_buff((i+1)*INPUT_WIDTH-1 downto i*INPUT_WIDTH)) *
+                                signed(weight0_buff((i+1)*WEIGHT0_WIDTH-1 downto i*WEIGHT0_WIDTH))  -- input_buff -- input_bus w0_buff -- w0_bus
                             );
                     end loop;
                 end if;
@@ -169,7 +169,7 @@ begin
                         reg_la0_st2(i) <=
                             std_logic_vector(
                                 resize(signed(reg_la0_st1(i*2)), 13) +
-                                resize(signed(reg_la0_st1(i*2+1)), 13)
+                                signed(reg_la0_st1(i*2+1))
                             );
                     end loop;
                 end if;
@@ -179,8 +179,8 @@ begin
                     gen_la0_st3: for i in 0 to 28-1 loop -- This is still parallel
                         reg_la0_st3(i) <=
                             std_logic_vector(
-                                resize(signed(reg_la0_st2(i*2)),14) +
-                               resize(signed(reg_la0_st2(i*2+1)), 14)
+                               resize(signed(reg_la0_st2(i*2)), 14) +
+                               signed(reg_la0_st2(i*2+1))
                             );
                     end loop;
                 end if;
@@ -191,7 +191,7 @@ begin
                         reg_la0_st4(i) <=
                             std_logic_vector(
                                 resize(signed(reg_la0_st3(i*2)), 15) +
-                                resize(signed(reg_la0_st3(i*2+1)),15)
+                                signed(reg_la0_st3(i*2+1))
                             );
                     end loop;
                 end if;
@@ -201,8 +201,8 @@ begin
                     gen_la0_st5: for i in 0 to 7-1 loop -- This is still parallel
                         reg_la0_st5(i) <=
                             std_logic_vector(
-                                resize(signed(reg_la0_st4(i*2)),16) +
-                                resize(signed(reg_la0_st4(i*2+1)),16)
+                                resize(signed(reg_la0_st4(i*2)), 16) +
+                                signed(reg_la0_st4(i*2+1))
                             );
                     end loop;
                 end if;
@@ -214,11 +214,11 @@ begin
                         reg_la0_st6(i) <=
                             std_logic_vector(
                                 resize(signed(reg_la0_st5(i*2)), 17) +
-                                resize(signed(reg_la0_st5(i*2+1)), 17)
+                                signed(reg_la0_st5(i*2+1))
                             );
                     end loop;
                     -- the different one
-                    reg_la0_st6(3) <= std_logic_vector(resize(signed(reg_la0_st5(6)), 17)); ---- 17 para 16 precisa de resize
+                    reg_la0_st6(3) <= std_logic_vector('0' & reg_la0_st5(6)); ---- 17 para 16 precisa de resize
                 end if;
 
                 if en_reg_la0_stN(6) = '1' then
@@ -226,8 +226,8 @@ begin
                     gen_la0_st7: for i in 0 to 2-1 loop -- This is still parallel
                         reg_la0_st7(i) <=
                             std_logic_vector(
-                                resize(signed(reg_la0_st6(i*2)),18) +
-                                resize(signed(reg_la0_st6(i*2+1)),18)
+                                resize(signed(reg_la0_st6(i*2)), 18) +
+                                signed(reg_la0_st6(i*2+1))
                             );
                     end loop;
                 end if;
@@ -235,16 +235,16 @@ begin
                 if en_reg_la0_stN(7) = '1' then
                     -- Layer 0, stage 8, 1 adder
                     reg_la0_st8 <= std_logic_vector(
-                            resize(signed(reg_la0_st7(0)),19) +
-                            resize(signed(reg_la0_st7(1)),19)
+                            resize(signed(reg_la0_st7(0)), 19) +
+                            signed(reg_la0_st7(1))
                         );
                 end if;
 
                 -- === Layer 0 accumulator ===
                 if en_reg_la0_acc = '1' then
                     reg_la0_acc <= std_logic_vector(
-                        resize(signed(reg_la0_acc),26) +
-                        resize(signed(reg_la0_st8),26)  -- aqui deviam ser 26 bits mas esta declarado como 26
+                        signed(reg_la0_acc) +
+                        signed(reg_la0_st8)
                     );
                 end if;
 

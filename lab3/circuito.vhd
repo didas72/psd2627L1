@@ -7,10 +7,10 @@ entity circuito is
   port (
     clk        : in  std_logic;
     rst        : in  std_logic;
-    done       : out std_logic; 
+    done       : out std_logic;
     img        : in  unsigned(3 downto 0);
     start      : in  std_logic;
-    hOut       : out std_logic_vector(26-1 downto 0);
+    hOut       : out std_logic_vector(22-1 downto 0);
     hValid     : out std_logic;
     hAddr      : out unsigned(6 downto 0);
     result     : out std_logic_vector(3 downto 0)
@@ -59,7 +59,7 @@ architecture Behavioral of circuito is
       start               : in  std_logic;
       clk                 : in  std_logic;
       en_reg_la0_stN_out  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
-      en_reg_la0_acc      : out std_logic; 
+      en_reg_la0_acc      : out std_logic;
       en_reg_h            : out std_logic;
       en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
       en_reg_o            : out std_logic;
@@ -119,7 +119,7 @@ architecture Behavioral of circuito is
       input_bus      : in  std_logic_vector((INPUT_WIDTH*MULT_COUNT)-1 downto 0);
       weight0_bus    : in  std_logic_vector((WEIGHT0_WIDTH*MULT_COUNT)-1 downto 0);
       weight1_bus    : in  std_logic_vector(79 downto 0);
-      h_out          : out std_logic_vector(26-1 downto 0);
+      h_out          : out std_logic_vector(22-1 downto 0);
       result         : out std_logic_vector(3 downto 0);
       reset_accum    : in std_logic
     );
