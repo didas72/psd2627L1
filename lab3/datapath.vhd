@@ -41,16 +41,16 @@ entity datapath is
 end;
 
 architecture archi of datapath is
-    type LA0_STAGE1_T is array(natural range <>) of std_logic_vector(12-1 downto 0);
-    type LA0_STAGE2_T is array(natural range <>) of std_logic_vector(13-1 downto 0);
-    type LA0_STAGE3_T is array(natural range <>) of std_logic_vector(14-1 downto 0);
-    type LA0_STAGE4_T is array(natural range <>) of std_logic_vector(15-1 downto 0);
-    type LA0_STAGE5_T is array(natural range <>) of std_logic_vector(16-1 downto 0);
-    type LA0_STAGE6_T is array(natural range <>) of std_logic_vector(17-1 downto 0);
-    type LA0_STAGE7_T is array(natural range <>) of std_logic_vector(18-1 downto 0);
+    type LA0_STAGE1_T is array(natural range <>) of std_logic_vector(12-1 downto 0); -- 4 x 8
+    type LA0_STAGE2_T is array(natural range <>) of std_logic_vector(13-1 downto 0); -- 12 + 12
+    type LA0_STAGE3_T is array(natural range <>) of std_logic_vector(14-1 downto 0); -- 13 + 13
+    type LA0_STAGE4_T is array(natural range <>) of std_logic_vector(15-1 downto 0); -- 14 + 14
+    type LA0_STAGE5_T is array(natural range <>) of std_logic_vector(16-1 downto 0); -- 15 + 15
+    type LA0_STAGE6_T is array(natural range <>) of std_logic_vector(17-1 downto 0); -- 16 + 16
+    type LA0_STAGE7_T is array(natural range <>) of std_logic_vector(18-1 downto 0); -- 17 + 17
 
-    type LA1_STAGE1_T is array(natural range <>) of std_logic_vector(32-1 downto 0);  -- aqui nao devia ser 32 deste resize para 32 na linha 277 vou passar de 30 para 32
-    type LA1_STAGE2_T is array(natural range <>) of std_logic_vector(32-1 downto 0);
+    type LA1_STAGE1_T is array(natural range <>) of std_logic_vector(25-1 downto 0); -- 22 x 8 >> 5
+    type LA1_STAGE2_T is array(natural range <>) of std_logic_vector(32-1 downto 0); -- (25 + 25) x128
 
     type ARGMAX_VAL_T is array(0 to 2) of signed(31 downto 0);
     type ARGMAX_IDX_T is array(0 to 2) of std_logic_vector(3 downto 0);
@@ -68,8 +68,8 @@ architecture archi of datapath is
     signal reg_la0_st5 : LA0_STAGE5_T(7-1 downto 0);
     signal reg_la0_st6 : LA0_STAGE6_T(4-1 downto 0); -- Rounded up
     signal reg_la0_st7 : LA0_STAGE7_T(2-1 downto 0);
-    signal reg_la0_st8 : std_logic_vector(19-1 downto 0);
-    signal reg_la0_acc : std_logic_vector(22-1 downto 0);
+    signal reg_la0_st8 : std_logic_vector(19-1 downto 0); -- 18 + 18
+    signal reg_la0_acc : std_logic_vector(22-1 downto 0); -- (19 + 19) x7
     -- Intermediate register
     signal reg_h : std_logic_vector(22-1 downto 0);
     -- Layer 1
@@ -157,8 +157,10 @@ begin
                     gen_la0_st1: for i in 0 to 112-1 loop -- This is still parallel
                         reg_la0_st1(i) <=
                             std_logic_vector(
-                                signed(input_buff((i+1)*INPUT_WIDTH-1 downto i*INPUT_WIDTH)) *
-                                signed(weight0_buff((i+1)*WEIGHT0_WIDTH-1 downto i*WEIGHT0_WIDTH))  -- input_buff -- input_bus w0_buff -- w0_bus
+                                resize(
+                                    signed('0' & input_buff((i+1)*INPUT_WIDTH-1 downto i*INPUT_WIDTH)) *
+                                    signed(weight0_buff((i+1)*WEIGHT0_WIDTH-1 downto i*WEIGHT0_WIDTH))  -- input_buff -- input_bus w0_buff -- w0_bus
+                                , 12)
                             );
                     end loop;
                 end if;
@@ -218,7 +220,7 @@ begin
                             );
                     end loop;
                     -- the different one
-                    reg_la0_st6(3) <= std_logic_vector('0' & reg_la0_st5(6)); ---- 17 para 16 precisa de resize
+                    reg_la0_st6(3) <= std_logic_vector(resize(signed(reg_la0_st5(6)), 17));
                 end if;
 
                 if en_reg_la0_stN(6) = '1' then
@@ -268,7 +270,7 @@ begin
                                         signed(reg_h) *
                                         signed(weight1_buff((i+1)*8-1 downto i*8)),
                                     5),
-                                32)
+                                25)
                             );
                     end loop;
                 end if;
