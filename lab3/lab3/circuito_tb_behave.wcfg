@@ -3,22 +3,21 @@
    <wave_state>
    </wave_state>
    <db_ref_list>
-      <db_ref path="circuito_tb_time_impl.wdb" id="1">
+      <db_ref path="circuito_tb_behav.wdb" id="1">
          <top_modules>
             <top_module name="circuito_tb" />
-            <top_module name="glbl" />
             <top_module name="multi_number" />
          </top_modules>
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="21,303.334 ns"></ZoomStartTime>
-      <ZoomEndTime time="22,453.335 ns"></ZoomEndTime>
-      <Cursor1Time time="21,495.000 ns"></Cursor1Time>
+      <ZoomStartTime time="38,374.000 ns"></ZoomStartTime>
+      <ZoomEndTime time="38,489.801 ns"></ZoomEndTime>
+      <Cursor1Time time="10,675.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="287"></NameColumnWidth>
-      <ValueColumnWidth column_width="162"></ValueColumnWidth>
+      <ValueColumnWidth column_width="158"></ValueColumnWidth>
    </column_width_setting>
    <WVObjectSize size="29" />
    <wvobject type="logic" fp_name="/circuito_tb/clk">
@@ -46,16 +45,16 @@
       <obj_property name="ObjectShortName">result[3:0]</obj_property>
    </wvobject>
    <wvobject type="array" fp_name="/circuito_tb/hOut">
-      <obj_property name="ElementShortName">hOut[25:0]</obj_property>
-      <obj_property name="ObjectShortName">hOut[25:0]</obj_property>
+      <obj_property name="ElementShortName">hOut[21:0]</obj_property>
+      <obj_property name="ObjectShortName">hOut[21:0]</obj_property>
    </wvobject>
    <wvobject type="array" fp_name="/circuito_tb/uut/inst_datapath/reg_h">
-      <obj_property name="ElementShortName">reg_h[25:0]</obj_property>
-      <obj_property name="ObjectShortName">reg_h[25:0]</obj_property>
+      <obj_property name="ElementShortName">reg_h[21:0]</obj_property>
+      <obj_property name="ObjectShortName">reg_h[21:0]</obj_property>
    </wvobject>
    <wvobject type="array" fp_name="/circuito_tb/uut/inst_datapath/reg_la0_acc">
-      <obj_property name="ElementShortName">reg_la0_acc[25:0]</obj_property>
-      <obj_property name="ObjectShortName">reg_la0_acc[25:0]</obj_property>
+      <obj_property name="ElementShortName">reg_la0_acc[21:0]</obj_property>
+      <obj_property name="ObjectShortName">reg_la0_acc[21:0]</obj_property>
    </wvobject>
    <wvobject type="logic" fp_name="/circuito_tb/hValid">
       <obj_property name="ElementShortName">hValid</obj_property>
@@ -68,10 +67,6 @@
    <wvobject type="other" fp_name="/circuito_tb/uut/inst_control/current_state">
       <obj_property name="ElementShortName">current_state</obj_property>
       <obj_property name="ObjectShortName">current_state</obj_property>
-   </wvobject>
-   <wvobject type="logic" fp_name="/circuito_tb/uut/inst_control/last_h_o">
-      <obj_property name="ElementShortName">last_h_o</obj_property>
-      <obj_property name="ObjectShortName">last_h_o</obj_property>
    </wvobject>
    <wvobject type="logic" fp_name="/circuito_tb/uut/inst_control/last_h_la1_st0">
       <obj_property name="ElementShortName">last_h_la1_st0</obj_property>
@@ -104,6 +99,10 @@
    <wvobject type="logic" fp_name="/circuito_tb/uut/inst_control/en_reg_o">
       <obj_property name="ElementShortName">en_reg_o</obj_property>
       <obj_property name="ObjectShortName">en_reg_o</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/circuito_tb/uut/inst_control/last_h_o">
+      <obj_property name="ElementShortName">last_h_o</obj_property>
+      <obj_property name="ObjectShortName">last_h_o</obj_property>
    </wvobject>
    <wvobject type="array" fp_name="/circuito_tb/uut/inst_control/IM_address">
       <obj_property name="ElementShortName">IM_address[6:0]</obj_property>

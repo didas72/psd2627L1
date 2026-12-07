@@ -8,20 +8,20 @@ entity control_unit is
         WM0_address_out     : out std_logic_vector(9 downto 0);
         WM1_address_out     : out std_logic_vector(6 downto 0);
         img                 : in unsigned(3 downto 0); -- there are 16 images which can be selected through the switches
-        hAddress_buf        : out unsigned(6 downto 0) := (others => '0'); -- each m value indexes a hidden neuron
+        hAddress_buf        : out unsigned(6 downto 0); -- each m value indexes a hidden neuron
         hValid_out          : out std_logic;
         done                : out std_logic;
         reset               : in std_logic;
         start               : in std_logic;
         clk                 : in std_logic; 
-        en_reg_la0_stN_out  : out std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
+        en_reg_la0_stN_out  : out std_logic_vector(7 downto 0); -- enables of all stages of layer 0
         en_reg_la0_acc      : out std_logic; 
         en_reg_h            : out std_logic;
         en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
         en_reg_o            : out std_logic;
-        en_reg_i_buff       : out std_logic := '1';
-        en_reg_w0_buff      : out std_logic := '1';
-        en_reg_w1_buff      : out std_logic := '1';
+        en_reg_i_buff       : out std_logic;
+        en_reg_w0_buff      : out std_logic;
+        en_reg_w1_buff      : out std_logic;
         reset_accum         : out std_logic
     );
 end control_unit;
@@ -30,27 +30,27 @@ architecture behavioral of control_unit is
 
     type fsm_state is (s_init, s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_getResult, s_done); --! Voltar a colocar o s_getResult
 
-    signal current_state    : fsm_state := s_init;
+    signal current_state    : fsm_state;
     signal next_state       : fsm_state;
 
-    signal layer0_counter   : unsigned(3 downto 0) := (others => '0'); -- count up to 10. Setting addr + Reading mem + 1 multiplier stage + 7 stages of adders
+    signal layer0_counter   : unsigned(3 downto 0); -- count up to 10. Setting addr + Reading mem + 1 multiplier stage + 7 stages of adders
     
-    signal in_hAddress, out_hAddress, hAddress_old : unsigned(6 downto 0) := (others => '0'); -- 128 neurons => 7 bits needed
-    signal in_row, out_row                         : unsigned(2 downto 0) := (others => '0'); -- each image has 7 rows (784 pixels / 112) + 1 empty row
+    signal in_hAddress, out_hAddress, hAddress_old : unsigned(6 downto 0); -- 128 neurons => 7 bits needed
+    signal in_row, out_row                         : unsigned(2 downto 0); -- each image has 7 rows (784 pixels / 112) + 1 empty row
     signal hValid                                  : std_logic := '0';
 
-    signal IM_address   : std_logic_vector(6 downto 0) := (others => '0');
-    signal WM0_address  : std_logic_vector(9 downto 0) := (others => '0');
-    signal WM1_address  : std_logic_vector(6 downto 0) := (others => '0');
+    signal IM_address   : std_logic_vector(6 downto 0);
+    signal WM0_address  : std_logic_vector(9 downto 0);
+    signal WM1_address  : std_logic_vector(6 downto 0);
     
-    signal en_reg_la0_stN  : std_logic_vector(7 downto 0) := (others => '0'); -- enables of all stages of layer 0
-    signal en_reg_la1_stN  : std_logic_vector(1 downto 0) := (others => '0'); -- enables of all stages of layer 1
+    signal en_reg_la0_stN  : std_logic_vector(7 downto 0); -- enables of all stages of layer 0
+    signal en_reg_la1_stN  : std_logic_vector(1 downto 0); -- enables of all stages of layer 1
 
-    signal l0_done         : std_logic := '0';
-    signal last_h_la1_st0  : std_logic := '0';
-    signal last_h_la1_st1  : std_logic := '0';
-    signal last_h_o        : std_logic := '0';
-    signal result_counter  : unsigned(1 downto 0) := (others => '0'); -- counter to make sure datapath has time to calculate result before setting "done"
+    signal l0_done         : std_logic;
+    signal last_h_la1_st0  : std_logic;
+    signal last_h_la1_st1  : std_logic;
+    signal en_reg_o_aux    : std_logic; 
+    signal result_counter  : unsigned(1 downto 0); -- counter to make sure datapath has time to calculate result before setting "done"
 
 begin
 
@@ -70,6 +70,7 @@ begin
                 in_hAddress     <= (others => '0');
                 in_row          <= (others => '0');
                 out_hAddress    <= (others => '0');
+                hAddress_old    <= (others => '0');
                 out_row         <= (others => '0');
                 IM_address      <= (others => '0');
                 WM0_address     <= (others => '0');
@@ -80,13 +81,16 @@ begin
                 en_reg_la0_acc  <= '0';
                 en_reg_h        <= '0';
                 en_reg_la1_stN  <= (others => '0');
-                en_reg_o        <= '0';
+                --en_reg_o        <= '0';
                 reset_accum     <= '1';
                 l0_done         <= '0';
                 last_h_la1_st0  <= '0';
                 last_h_la1_st1  <= '0';
-                last_h_o        <= '0';
+                en_reg_o_aux    <= '0';
                 result_counter  <= (others => '0');
+                en_reg_i_buff   <= '0';
+                en_reg_w0_buff  <= '0';
+                en_reg_w1_buff  <= '0';
             else
                 -- Defaults
                 hValid            <= '0';
@@ -99,10 +103,10 @@ begin
                 -- Shifting enables
                 en_reg_la1_stN(0) <= '0';
                 en_reg_la1_stN(1) <= en_reg_la1_stN(0);
-                en_reg_o          <= last_h_la1_st1;
+                en_reg_o_aux      <= last_h_la1_st1;
                 last_h_la1_st0    <= '0';
                 last_h_la1_st1    <= last_h_la1_st0;
-                last_h_o          <= last_h_la1_st1;
+                en_reg_o_aux      <= last_h_la1_st1;
 
 
                 case current_state is
@@ -258,7 +262,7 @@ begin
                             en_reg_la0_acc <= '0';
                         end if;
 
-                        if last_h_o = '1' then -- after required delays for layer 1 processing (enable shifts), result is ready to be calculated
+                        if en_reg_o_aux = '1' then -- after required delays for layer 1 processing (enable shifts), result is ready to be calculated
                             result_counter <= (others => '0'); -- reset result counter, it will count the number of cycles needed by the datapath to get the result
                             next_state <= s_getResult;
                         end if; 
@@ -300,6 +304,7 @@ begin
     hValid_out         <= hValid;
     en_reg_la0_stN_out <= en_reg_la0_stN;
     en_reg_la1_stN_out <= en_reg_la1_stN;
+    en_reg_o           <= en_reg_o_aux;
 
 
 end behavioral;
