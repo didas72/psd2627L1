@@ -40,7 +40,7 @@ architecture Behavioral of interface is
   signal dact       : std_logic_vector(3 downto 0);
   signal btn, btnDeBnc : std_logic_vector(4 downto 0);
   -- registered input buttons
-  signal btnCreg, btnUreg, btnLreg, btnRreg, btnDreg : std_logic;
+  signal btnCreg, btnUreg : std_logic;
   -- registered input switches
   signal sw_reg : std_logic_vector(15 downto 0);
 
@@ -133,9 +133,6 @@ begin
     if rising_edge(clk) then
       btnCreg <= btnDeBnc(4);
       btnUreg <= btnDeBnc(3);
-      btnLreg <= btnDeBnc(2);
-      btnRreg <= btnDeBnc(1);
-      btnDreg <= btnDeBnc(0);
       sw_reg  <= sw;
     end if;
   end process;
