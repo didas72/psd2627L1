@@ -15,8 +15,8 @@ entity control_unit is
         start               : in std_logic;
         clk                 : in std_logic; 
         en_reg_la0_stN_out  : out std_logic_vector(7 downto 0); -- enables of all stages of layer 0
-        en_reg_la0_acc      : out std_logic; 
-        en_reg_h            : out std_logic;
+        en_reg_la0_acc      : out std_logic; -- enable layer 0 accumulator
+        en_reg_h            : out std_logic; -- enable reg to store accumulator value
         en_reg_la1_stN_out  : out std_logic_vector(1 downto 0);
         en_reg_o            : out std_logic;
         en_reg_mem          : out std_logic;
@@ -26,7 +26,7 @@ end control_unit;
 
 architecture behavioral of control_unit is
 
-    type fsm_state is (s_init, s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_getResult, s_done); --! Voltar a colocar o s_getResult
+    type fsm_state is (s_init, s_pipelineFill, s_pipelineRun, s_pipelineFlush, s_getResult, s_done);
 
     signal current_state    : fsm_state;
     signal next_state       : fsm_state;
@@ -49,6 +49,8 @@ architecture behavioral of control_unit is
     signal last_h_la1_st1  : std_logic;
     signal en_reg_o_aux    : std_logic; 
     signal result_counter  : unsigned(1 downto 0); -- counter to make sure datapath has time to calculate result before setting "done"
+    
+    signal start_released : std_logic; -- check if the button has been released to avoid repeating the operation multiple times in a press
 
 begin
 
@@ -79,14 +81,14 @@ begin
                 en_reg_la0_acc  <= '0';
                 en_reg_h        <= '0';
                 en_reg_la1_stN  <= (others => '0');
-                --en_reg_o        <= '0';
                 reset_accum     <= '1';
                 l0_done         <= '0';
                 last_h_la1_st0  <= '0';
                 last_h_la1_st1  <= '0';
                 en_reg_o_aux    <= '0';
                 result_counter  <= (others => '0');
-                en_reg_mem      <= '0'; 
+                en_reg_mem      <= '0';
+                start_released  <= '0';
             else
                 -- Defaults
                 hValid            <= '0';
@@ -119,7 +121,6 @@ begin
                             -- Defining addresses (read in the next cycle)
                             IM_address      <= std_logic_vector(resize(8 * img + in_row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
                             WM0_address     <= std_logic_vector(resize(7 * in_hAddress + in_row, 10)); -- log2(784)=9.6 => 10 bits
-                            --WM1_address     <= std_logic_vector(in_hAddress); --! This is for layer 1, should I touch it here?
 
                             in_row         <= in_row + 1; -- increment the row
                             en_reg_la0_stN <= (others => '1'); -- enable layer 0
@@ -139,7 +140,7 @@ begin
                         
                         if in_row < 7 then -- there are still pixels to process
                             WM0_address <= std_logic_vector(resize(7 * in_hAddress + in_row, 10)); -- get this row's weights
-                        else -- ! Necessário?
+                        else
                             WM0_address <= (others => '0'); -- reset the WMO_address, new h_Address will come
                         end if;
 
@@ -167,7 +168,7 @@ begin
                         IM_address <= std_logic_vector(resize(8 * img + in_row, 7)); -- k/112 is converted into "row" since the pixels are processed 1 row at a time (112 pixels per row)
                         if in_row < 7 then -- there are still pixels to process
                             WM0_address <= std_logic_vector(resize(7 * in_hAddress + in_row, 10)); -- get this row's weights
-                        else -- ! Necessário?
+                        else
                             WM0_address <= (others => '0'); -- reset the WM0_address, new h_Address will come
                         end if;
 
@@ -283,6 +284,28 @@ begin
                         en_reg_la0_stN <= (others => '0');
                         en_reg_la1_stN <= (others => '0');
                         en_reg_la0_acc <= '0';
+                        reset_accum    <= '1';
+                        
+                        if start = '0' then
+                            start_released <= '1';
+                        elsif start_released = '1' and start = '1' then
+                            done           <= '0';
+                            l0_done        <= '0';
+                            reset_accum    <= '0';  -- accum has been reset already
+
+                            -- Reset indexes and counters
+                            in_hAddress    <= (others => '0');
+                            in_row         <= "001"; -- not zero because address zero will be set in this cycle already
+                            layer0_counter <= (others => '0');
+
+                            -- Set correct addresses and enable stage to allow losing another cycle
+                            IM_address      <= std_logic_vector(resize(8 * img, 7));
+                            WM0_address     <= (others => '0');
+                            en_reg_la0_stN  <= (others => '1');
+
+                            -- We can go directly to filling the pipeline
+                            next_state <= s_pipelineFill;
+                        end if;
                         
 
                 end case;
