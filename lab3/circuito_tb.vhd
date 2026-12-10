@@ -845,9 +845,9 @@ begin
       report "--- Image " & integer'image(i) & " success ---" severity note;
       wait for 100 ns;
         
-      rst <= '1';
-      wait for 100 ns;
-      rst <= '0';
+      --rst <= '1';
+      --wait for 100 ns;
+      --rst <= '0';
       wait for 100 ns;
     end loop;
     wait;
